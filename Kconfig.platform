@@ -368,3 +368,12 @@ config MCUX_COMPONENT_middleware.multicore.rpmsg-lite.mcxe32b
     depends on MCUX_HW_DEVICE_MCXE32B
     help
         "RPMSG-Lite Porting Layer for MCX E32B"
+
+config MCUX_COMPONENT_middleware.multicore.rpmsg-lite.imxrtl345
+    bool
+    default y
+#    select MCUX_COMPONENT_driver.event_ctrl
+    depends on MCUX_HW_DEVICE_IMXRTL3459AAA
+
+    help
+        "RPMSG-Lite Porting Layer for i.MX-RTL345 CM55 core"

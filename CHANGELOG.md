@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added `virtqueue_is_broken()` and the `RL_ERR_VQ_BROKEN` error code returned by `rpmsg_lite_send()` when the TX virtqueue was marked broken.
+- Added initial support for i.mxrtl345 device
 
 ### Fixed
 
