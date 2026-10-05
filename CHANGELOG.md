@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed MISRA C-2012 violations (Rules 14.4, 8.4, 5.8)
+- QNX: Fixed Coverity findings in `rpmsg_env_qnx.c` and `qnx_aarch64/rpmsg_platform.c`
 
 ## [v5.5.0]
 
