@@ -7,10 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added `virtqueue_is_broken()` and the `RL_ERR_VQ_BROKEN` error code returned by `rpmsg_lite_send()` when the TX virtqueue was marked broken.
+
 ### Fixed
 
 - Fixed MISRA C-2012 violations (Rules 14.4, 8.4, 5.8)
 - QNX: Fixed Coverity findings in `rpmsg_env_qnx.c` and `qnx_aarch64/rpmsg_platform.c`
+- Validated descriptor indices read from the shared-memory used and avail rings in `virtqueue_get_buffer()`, `virtqueue_get_available_buffer()` and `virtqueue_get_desc_size()`, and the index passed to `virtqueue_get_buffer_length()`. An invalid index from the other core now marks the virtqueue broken instead of being used to index the descriptor table. The ring index is not advanced and the virtqueue stops returning buffers until it is re-created.
+- Fixed off-by-one bounds check in `virtqueue_add_consumed_buffer()`.
 
 ## [v5.5.0]
 

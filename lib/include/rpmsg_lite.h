@@ -2,7 +2,7 @@
  * Copyright (c) 2014, Mentor Graphics Corporation
  * Copyright (c) 2015 Xilinx, Inc.
  * Copyright (c) 2016 Freescale Semiconductor, Inc.
- * Copyright 2016-2025 NXP
+ * Copyright 2016-2026 NXP
  * Copyright 2021 ACRIOS Systems s.r.o.
  * Copyright 2026 NXP
  *
@@ -105,6 +105,8 @@ extern "C" {
 #define RL_NOT_READY     (RL_ERRORS_BASE - 7)
 /*! @brief Error code: Operation already completed */
 #define RL_ALREADY_DONE  (RL_ERRORS_BASE - 8)
+/*! @brief Error code: VirtQueue marked broken after an invalid ring entry from the other core */
+#define RL_ERR_VQ_BROKEN (RL_ERRORS_BASE - 9)
 
 /* Init flags */
 /*! @brief No initialization flags */
@@ -341,7 +343,9 @@ int32_t rpmsg_lite_destroy_ept(struct rpmsg_lite_instance *rpmsg_lite_dev, struc
  * @param size              Size of payload, in bytes
  * @param timeout           Timeout in ms, 0 if nonblocking
  *
- * @return Status of function execution, RL_SUCCESS on success.
+ * @return Status of function execution, RL_SUCCESS on success,
+ *         RL_ERR_VQ_BROKEN when the TX virtqueue was marked broken
+ *         after the other core published an invalid ring entry.
  *
  */
 int32_t rpmsg_lite_send(struct rpmsg_lite_instance *rpmsg_lite_dev,

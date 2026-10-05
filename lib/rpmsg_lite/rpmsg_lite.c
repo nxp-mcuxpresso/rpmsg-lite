@@ -676,6 +676,12 @@ uint32_t rpmsg_lite_are_all_buffers_consumed(struct rpmsg_lite_instance *rpmsg_l
         return (uint32_t)RL_FALSE;
     }
 
+    /* A broken TX virtqueue keeps its invalid entry pending, so the ring indices can not be trusted. */
+    if (virtqueue_is_broken(rpmsg_lite_dev->tvq) == true)
+    {
+        return (uint32_t)RL_FALSE;
+    }
+
     env_lock_mutex(rpmsg_lite_dev->lock);
 
     if (rpmsg_lite_dev->vq_ops == &master_vq_ops)
@@ -751,6 +757,12 @@ static int32_t rpmsg_lite_format_message(struct rpmsg_lite_instance *rpmsg_lite_
     buffer = rpmsg_lite_dev->vq_ops->vq_tx_alloc(rpmsg_lite_dev->tvq, &buff_len, &idx);
     env_unlock_mutex(rpmsg_lite_dev->lock);
 
+    /* A broken TX virtqueue never returns a buffer again, do not wait for one */
+    if ((buffer == RL_NULL) && (virtqueue_is_broken(rpmsg_lite_dev->tvq) == true))
+    {
+        return RL_ERR_VQ_BROKEN;
+    }
+
     if ((buffer == RL_NULL) && (timeout == RL_FALSE))
     {
         return RL_ERR_NO_MEM;
@@ -762,6 +774,10 @@ static int32_t rpmsg_lite_format_message(struct rpmsg_lite_instance *rpmsg_lite_
         env_lock_mutex(rpmsg_lite_dev->lock);
         buffer = rpmsg_lite_dev->vq_ops->vq_tx_alloc(rpmsg_lite_dev->tvq, &buff_len, &idx);
         env_unlock_mutex(rpmsg_lite_dev->lock);
+        if ((buffer == RL_NULL) && (virtqueue_is_broken(rpmsg_lite_dev->tvq) == true))
+        {
+            return RL_ERR_VQ_BROKEN;
+        }
         tick_count += (uint32_t)RL_MS_PER_INTERVAL;
         if ((tick_count >= timeout) && (buffer == RL_NULL))
         {
@@ -848,7 +864,8 @@ void *rpmsg_lite_alloc_tx_buffer(struct rpmsg_lite_instance *rpmsg_lite_dev, uin
     buffer = rpmsg_lite_dev->vq_ops->vq_tx_alloc(rpmsg_lite_dev->tvq, size, &idx);
     env_unlock_mutex(rpmsg_lite_dev->lock);
 
-    if ((buffer == RL_NULL) && (timeout == RL_FALSE))
+    /* A broken TX virtqueue never returns a buffer again, do not wait for one */
+    if ((buffer == RL_NULL) && ((timeout == RL_FALSE) || (virtqueue_is_broken(rpmsg_lite_dev->tvq) == true)))
     {
         *size = 0;
         return RL_NULL;
@@ -860,6 +877,11 @@ void *rpmsg_lite_alloc_tx_buffer(struct rpmsg_lite_instance *rpmsg_lite_dev, uin
         env_lock_mutex(rpmsg_lite_dev->lock);
         buffer = rpmsg_lite_dev->vq_ops->vq_tx_alloc(rpmsg_lite_dev->tvq, size, &idx);
         env_unlock_mutex(rpmsg_lite_dev->lock);
+        if ((buffer == RL_NULL) && (virtqueue_is_broken(rpmsg_lite_dev->tvq) == true))
+        {
+            *size = 0;
+            return RL_NULL;
+        }
         tick_count += (uint32_t)RL_MS_PER_INTERVAL;
         if ((tick_count >= timeout) && (buffer == RL_NULL))
         {
