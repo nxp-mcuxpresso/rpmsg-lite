@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Validated descriptor indices read from the shared-memory used and avail rings in `virtqueue_get_buffer()`, `virtqueue_get_available_buffer()` and `virtqueue_get_desc_size()`, and the index passed to `virtqueue_get_buffer_length()`. An invalid index from the other core now marks the virtqueue broken instead of being used to index the descriptor table. The ring index is not advanced and the virtqueue stops returning buffers until it is re-created.
 - Fixed off-by-one bounds check in `virtqueue_add_consumed_buffer()`.
 - Fixed CERT EXP34-C (null pointer dereference) findings by adding explicit runtime NULL guards alongside the existing `RL_ASSERT` checks (which are no-ops in release builds).
+- Fixed CERT INT31-C Coverity findings (MCUX-86330): `env_create_mutex()` and `env_create_queue()` in `rpmsg_env_threadx.c` reject negative (and zero for queues) arguments before unsigned conversion, and `vq_ring_update_used()` in `virtqueue.c` makes its narrowing to `uint16_t` explicit.
 
 ## [v5.5.0]
 

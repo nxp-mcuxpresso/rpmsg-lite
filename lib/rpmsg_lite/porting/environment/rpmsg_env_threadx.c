@@ -362,7 +362,10 @@ int32_t env_create_mutex(void **lock, int32_t count)
 {
     TX_SEMAPHORE *semaphore_ptr;
 
-    if (count > RL_ENV_MAX_MUTEX_COUNT)
+    /* INT31-C: reject a negative count before it is converted to the unsigned
+     * ULONG type expected by tx_semaphore_create(). A negative value would
+     * otherwise wrap to a very large unsigned count. */
+    if ((count < 0) || (count > RL_ENV_MAX_MUTEX_COUNT))
     {
         return -1;
     }
@@ -377,7 +380,7 @@ int32_t env_create_mutex(void **lock, int32_t count)
         return -1;
     }
 
-    if (TX_SUCCESS == tx_semaphore_create((TX_SEMAPHORE *)semaphore_ptr, NULL, (ULONG)count))
+    if (TX_SUCCESS == tx_semaphore_create((TX_SEMAPHORE *)semaphore_ptr, NULL, (ULONG)(uint32_t)count))
     {
         *lock = (void *)semaphore_ptr;
         return 0;
@@ -629,18 +632,19 @@ int32_t env_create_queue(void **queue,
 int32_t env_create_queue(void **queue, int32_t length, int32_t element_size)
 #endif
 {
-    TX_QUEUE *queue_ptr = ((void *)0);
-    char *msgq_buffer_ptr      = ((void *)0);
+    TX_QUEUE *queue_ptr   = ((void *)0);
+    char *msgq_buffer_ptr = ((void *)0);
 
-    if (length < 0 || element_size < 0)
+    /* INT31-C: reject non-positive length/element_size up front. element_size == 0
+     * is rejected here as well to avoid a division by zero in the overflow check below. */
+    if ((length <= 0) || (element_size <= 0))
     {
-        /* Length and size should not be negative */
         *queue = NULL;
         return -1;
     }
 
     /* Additional integer overflow protection */
-    if (length > INT32_MAX / element_size)
+    if (length > (INT32_MAX / element_size))
     {
         return -1; /* Multiplication would overflow */
     }

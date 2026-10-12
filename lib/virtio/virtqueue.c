@@ -869,7 +869,8 @@ static void vq_ring_update_used(struct virtqueue *vq, uint16_t head_idx, uint32_
      */
     /* Invalidate used->idx before read */
     VQUEUE_INVALIDATE(&vq->vq_ring.used->idx, sizeof(vq->vq_ring.used->idx));
-    used_idx       = vq->vq_ring.used->idx & (vq->vq_nentries - 1U);
+    /* INT31-C: make the narrowing to uint16_t explicit, mirroring vq_ring_update_avail(). */
+    used_idx       = (uint16_t)(vq->vq_ring.used->idx & ((uint16_t)(vq->vq_nentries - 1U)));
     used_desc      = &(vq->vq_ring.used->ring[used_idx]);
     used_desc->id  = head_idx;
     used_desc->len = len;
