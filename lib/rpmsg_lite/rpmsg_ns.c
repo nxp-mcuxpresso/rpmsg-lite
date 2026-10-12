@@ -72,7 +72,17 @@ static int32_t rpmsg_ns_rx_cb(void *payload, uint32_t payload_len, uint32_t src,
     struct rpmsg_ns_msg *ns_msg_ptr        = payload;
     struct rpmsg_ns_callback_data *cb_ctxt = priv;
     RL_ASSERT(priv != RL_NULL);
+
+    /* Guard against NULL dereference in release builds where RL_ASSERT is a no-op */
+    if (cb_ctxt == RL_NULL)
+    {
+        return RL_RELEASE;
+    }
     RL_ASSERT(cb_ctxt->cb != RL_NULL);
+    if (cb_ctxt->cb == RL_NULL)
+    {
+        return RL_RELEASE;
+    }
 
     /* Drop likely bad messages received at nameservice address */
     if (payload_len == sizeof(struct rpmsg_ns_msg))

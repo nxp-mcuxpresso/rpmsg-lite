@@ -39,6 +39,12 @@ int32_t rpmsg_queue_rx_cb(void *payload, uint32_t payload_len, uint32_t src, voi
 
     RL_ASSERT(priv != RL_NULL);
 
+    /* Guard against NULL dereference in release builds where RL_ASSERT is a no-op */
+    if (priv == RL_NULL)
+    {
+        return RL_RELEASE;
+    }
+
     msg.data = payload;
     msg.len  = payload_len;
     msg.src  = src;

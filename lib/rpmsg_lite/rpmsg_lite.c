@@ -180,6 +180,12 @@ static void rpmsg_lite_rx_callback(struct virtqueue *vq)
 
     RL_ASSERT(rpmsg_lite_dev != RL_NULL);
 
+    /* Guard against NULL dereference in release builds where RL_ASSERT is a no-op */
+    if (rpmsg_lite_dev == RL_NULL)
+    {
+        return;
+    }
+
 #if defined(RL_USE_ENVIRONMENT_CONTEXT) && (RL_USE_ENVIRONMENT_CONTEXT == 1)
     env_lock_mutex(rpmsg_lite_dev->lock);
 #endif
@@ -237,6 +243,12 @@ static void rpmsg_lite_tx_callback(struct virtqueue *vq)
     struct rpmsg_lite_instance *rpmsg_lite_dev = (struct rpmsg_lite_instance *)vq->priv;
 
     RL_ASSERT(rpmsg_lite_dev != RL_NULL);
+
+    /* Guard against NULL dereference in release builds where RL_ASSERT is a no-op */
+    if (rpmsg_lite_dev == RL_NULL)
+    {
+        return;
+    }
     rpmsg_lite_dev->link_state = 1U;
     env_tx_callback(rpmsg_lite_dev->link_id);
 }
@@ -741,6 +753,11 @@ static int32_t rpmsg_lite_format_message(struct rpmsg_lite_instance *rpmsg_lite_
     uint32_t tick_count = 0U;
     uint32_t buff_len;
 
+    if (rpmsg_lite_dev == RL_NULL)
+    {
+        return RL_ERR_PARAM;
+    }
+
     if (data == RL_NULL)
     {
         return RL_ERR_PARAM;
@@ -847,6 +864,11 @@ void *rpmsg_lite_alloc_tx_buffer(struct rpmsg_lite_instance *rpmsg_lite_dev, uin
     uint16_t idx;
     uint32_t tick_count = 0U;
 
+    if (rpmsg_lite_dev == RL_NULL)
+    {
+        return RL_NULL;
+    }
+
     if (size == RL_NULL)
     {
         return RL_NULL;
@@ -927,6 +949,11 @@ int32_t rpmsg_lite_send_nocopy(struct rpmsg_lite_instance *rpmsg_lite_dev,
 {
     struct rpmsg_std_msg *rpmsg_msg;
     uint32_t src;
+
+    if (rpmsg_lite_dev == RL_NULL)
+    {
+        return RL_ERR_PARAM;
+    }
 
     if ((ept == RL_NULL) || (data == RL_NULL))
     {
@@ -1357,6 +1384,21 @@ struct rpmsg_lite_instance *rpmsg_lite_master_init(void *shmem_addr,
                          (RL_NULL); /* GCOVR_EXCL_BR_LINE */
 
             RL_ASSERT(buffer != RL_NULL);
+            /* Guard against NULL dereference in release builds where RL_ASSERT is a no-op.
+             * A NULL buffer here means the shared memory pool was exhausted unexpectedly;
+             * clean up and fail the init rather than dereferencing it in env_memset below. */
+            if (buffer == RL_NULL)
+            {
+                env_delete_mutex(rpmsg_lite_dev->lock);
+#if !(defined(RL_USE_STATIC_API) && (RL_USE_STATIC_API == 1))
+                for (uint32_t d = 0U; d < 2U; d++)
+                {
+                    virtqueue_free(vqs[d]);
+                }
+                env_free_memory(rpmsg_lite_dev);
+#endif
+                return RL_NULL;
+            }
             uint32_t buff_size = 0;
 #if defined(RL_ALLOW_CUSTOM_SHMEM_CONFIG) && (RL_ALLOW_CUSTOM_SHMEM_CONFIG == 1)
             buff_size = (uint32_t)RL_WORD_ALIGN_UP(shmem_config.buffer_payload_size + 16UL);
