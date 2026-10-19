@@ -198,7 +198,12 @@ static void rpmsg_lite_rx_callback(struct virtqueue *vq)
         node = rpmsg_lite_get_endpoint_from_addr(rpmsg_lite_dev, rpmsg_msg->hdr.dst);
 
         cb_ret = RL_RELEASE;
-        if (node != RL_NULL)
+        /*
+         * hdr.len is written by the other core: do not hand an endpoint a payload
+         * that does not fit in the buffer it arrived in.
+         */
+        if ((node != RL_NULL) && ((rpmsg_lite_dev->rvq->vq_buf_size == 0U) ||
+                                  (rpmsg_msg->hdr.len <= (rpmsg_lite_dev->rvq->vq_buf_size - (uint32_t)sizeof(struct rpmsg_std_hdr)))))
         {
             ept    = (struct rpmsg_lite_endpoint *)node->data;
             cb_ret = ept->rx_cb(rpmsg_msg->data, rpmsg_msg->hdr.len, rpmsg_msg->hdr.src, ept->rx_cb_data);
@@ -1337,6 +1342,15 @@ struct rpmsg_lite_instance *rpmsg_lite_master_init(void *shmem_addr,
 #if defined(RL_USE_ENVIRONMENT_CONTEXT) && (RL_USE_ENVIRONMENT_CONTEXT == 1)
         vqs[idx]->env = rpmsg_lite_dev->env;
 #endif
+        /* Only the 2 * buffer_count buffers of the shared memory pool are valid descriptor targets */
+#if defined(RL_ALLOW_CUSTOM_SHMEM_CONFIG) && (RL_ALLOW_CUSTOM_SHMEM_CONFIG == 1)
+        virtqueue_set_buffer_window(vqs[idx], rpmsg_lite_dev->sh_mem_base,
+                                    (uint32_t)RL_WORD_ALIGN_UP(shmem_config.buffer_payload_size + 16UL),
+                                    2U * (uint32_t)shmem_config.buffer_count);
+#else
+        virtqueue_set_buffer_window(vqs[idx], rpmsg_lite_dev->sh_mem_base, (uint32_t)RL_BUFFER_SIZE,
+                                    2U * (uint32_t)RL_BUFFER_COUNT);
+#endif
     }
 
 #if defined(RL_USE_STATIC_API) && (RL_USE_STATIC_API == 1)
@@ -1658,6 +1672,15 @@ struct rpmsg_lite_instance *rpmsg_lite_remote_init(void *shmem_addr, uint32_t li
         vqs[idx]->priv = (void *)rpmsg_lite_dev;
 #if defined(RL_USE_ENVIRONMENT_CONTEXT) && (RL_USE_ENVIRONMENT_CONTEXT == 1)
         vqs[idx]->env = rpmsg_lite_dev->env;
+#endif
+        /* Only the 2 * buffer_count buffers of the shared memory pool are valid descriptor targets */
+#if defined(RL_ALLOW_CUSTOM_SHMEM_CONFIG) && (RL_ALLOW_CUSTOM_SHMEM_CONFIG == 1)
+        virtqueue_set_buffer_window(vqs[idx], rpmsg_lite_dev->sh_mem_base,
+                                    (uint32_t)RL_WORD_ALIGN_UP(shmem_config.buffer_payload_size + 16UL),
+                                    2U * (uint32_t)shmem_config.buffer_count);
+#else
+        virtqueue_set_buffer_window(vqs[idx], rpmsg_lite_dev->sh_mem_base, (uint32_t)RL_BUFFER_SIZE,
+                                    2U * (uint32_t)RL_BUFFER_COUNT);
 #endif
     }
 

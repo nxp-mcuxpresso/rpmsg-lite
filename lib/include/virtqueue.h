@@ -148,6 +148,17 @@ struct virtqueue
     bool vq_broken;      /* 8bit wide */
     uint8_t padd;        /* aligned to 32bits after this: */
 
+    /*
+     * Window of buffers this virtqueue may legitimately refer to. Descriptor
+     * addresses written by the other side are accepted only when they resolve
+     * to the start of one of vq_buf_count slots of vq_buf_size bytes from
+     * vq_buf_base. A zero vq_buf_size means the window was not configured and
+     * no check is done.
+     */
+    uintptr_t vq_buf_base;
+    uint32_t vq_buf_size;
+    uint32_t vq_buf_count;
+
     void *priv;          /* private pointer, upper layer instance pointer */
 #if defined(RL_USE_ENVIRONMENT_CONTEXT) && (RL_USE_ENVIRONMENT_CONTEXT == 1)
     void *env;           /* private pointer to environment layer internal context */
@@ -268,6 +279,8 @@ uint32_t virtqueue_get_desc_size(struct virtqueue *vq);
 uint32_t virtqueue_get_buffer_length(struct virtqueue *vq, uint16_t idx);
 
 bool virtqueue_is_broken(struct virtqueue *vq);
+
+void virtqueue_set_buffer_window(struct virtqueue *vq, void *base, uint32_t buf_size, uint32_t buf_count);
 
 void vq_ring_init(struct virtqueue *vq);
 

@@ -384,6 +384,8 @@ void *platform_patova(uint32_t addr)
         {
             /* Pls add a valid rpmsg share memory address  */
             assert(false);
+            /* Fail closed in release builds where assert() is a no-op */
+            return ((void *)0);
         }
     }
     /* M33S as master, M71 as remote */
@@ -397,6 +399,8 @@ void *platform_patova(uint32_t addr)
         {
             /* Pls add a valid rpmsg share memory address  */
             assert(false);
+            /* Fail closed in release builds where assert() is a no-op */
+            return ((void *)0);
         }
     }
     /* M71 as master, M33S as remote or M70 as master, M33S as remote */
@@ -420,6 +424,8 @@ void *platform_patova(uint32_t addr)
         {
             /* Pls add a valid rpmsg share memory address  */
             assert(false);
+            /* Fail closed in release builds where assert() is a no-op */
+            return ((void *)0);
         }
     }
 

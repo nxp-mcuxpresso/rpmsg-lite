@@ -39,6 +39,7 @@ static int32_t vq_ring_must_notify_host(struct virtqueue *vq);
 static void vq_ring_notify_host(struct virtqueue *vq);
 static uint16_t virtqueue_nused(struct virtqueue *vq);
 static void vq_ring_mark_broken(struct virtqueue *vq, uint32_t bad_idx);
+static void *vq_desc_to_buffer(struct virtqueue *vq, uint16_t desc_idx, uint32_t len);
 
 #if defined(RL_USE_STATIC_API) && (RL_USE_STATIC_API == 1)
 /*!
@@ -286,8 +287,9 @@ int32_t virtqueue_fill_avail_buffers(struct virtqueue *vq, void *buffer, uint32_
 void *virtqueue_get_buffer(struct virtqueue *vq, uint32_t *len, uint16_t *idx)
 {
     struct vring_used_elem *uep;
-    uint32_t used_id;
+    uint32_t used_id, used_len;
     uint16_t used_idx, desc_idx;
+    void *buffer;
 
     if ((vq == VQ_NULL) || (vq->vq_broken == true))
     {
@@ -328,6 +330,20 @@ void *virtqueue_get_buffer(struct virtqueue *vq, uint32_t *len, uint16_t *idx)
         return (VQ_NULL);
     }
     desc_idx = (uint16_t)used_id;
+
+    /*
+     * The buffer address and the used length are also written by the other
+     * core: translate and validate them before the entry is consumed. A
+     * descriptor outside the buffer window marks the virtqueue broken and
+     * the entry is left in place, as for an invalid index above.
+     */
+    used_len = *(volatile uint32_t *)&uep->len;
+    buffer   = vq_desc_to_buffer(vq, desc_idx, used_len);
+    if (buffer == VQ_NULL)
+    {
+        VQUEUE_IDLE(vq, used_read);
+        return (VQ_NULL);
+    }
     /*
      * $Branch Coverage Justification$
      * virtqueue_get_buffer is being called only from rpmsg_lite_alloc_tx_buffer() and
@@ -336,7 +352,7 @@ void *virtqueue_get_buffer(struct virtqueue *vq, uint32_t *len, uint16_t *idx)
      */
     if (len != VQ_NULL) /* GCOVR_EXCL_BR_LINE */
     {
-        *len = uep->len;
+        *len = used_len;
     }
 
     /*
@@ -354,11 +370,7 @@ void *virtqueue_get_buffer(struct virtqueue *vq, uint32_t *len, uint16_t *idx)
 
     VQUEUE_IDLE(vq, used_read);
 
-#if defined(RL_USE_ENVIRONMENT_CONTEXT) && (RL_USE_ENVIRONMENT_CONTEXT == 1)
-    return env_map_patova(vq->env, ((uint32_t)(vq->vq_ring.desc[desc_idx].addr)));
-#else
-    return env_map_patova((uint32_t)(vq->vq_ring.desc[desc_idx].addr));
-#endif
+    return (buffer);
 }
 
 /*!
@@ -454,6 +466,7 @@ void *virtqueue_get_available_buffer(struct virtqueue *vq, uint16_t *avail_idx, 
 {
     uint16_t head_idx = 0;
     uint16_t desc_idx;
+    uint32_t desc_len;
     void *buffer;
 
     if (vq->vq_broken == true)
@@ -491,15 +504,23 @@ void *virtqueue_get_available_buffer(struct virtqueue *vq, uint16_t *avail_idx, 
         VQUEUE_IDLE(vq, avail_read);
         return (VQ_NULL);
     }
+
+    /*
+     * The descriptor address and length are written by the other core: read
+     * the length once, then translate and validate the buffer before the
+     * avail entry is consumed. An invalid descriptor marks the virtqueue
+     * broken and vq_available_idx is not advanced.
+     */
+    desc_len = *(volatile uint32_t *)&vq->vq_ring.desc[desc_idx].len;
+    buffer   = vq_desc_to_buffer(vq, desc_idx, desc_len);
+    if (buffer == VQ_NULL)
+    {
+        VQUEUE_IDLE(vq, avail_read);
+        return (VQ_NULL);
+    }
     vq->vq_available_idx++;
     *avail_idx = desc_idx;
-
-#if defined(RL_USE_ENVIRONMENT_CONTEXT) && (RL_USE_ENVIRONMENT_CONTEXT == 1)
-    buffer = env_map_patova(vq->env, ((uint32_t)(vq->vq_ring.desc[desc_idx].addr)));
-#else
-    buffer   = env_map_patova((uint32_t)(vq->vq_ring.desc[desc_idx].addr));
-#endif
-    *len = vq->vq_ring.desc[desc_idx].len;
+    *len       = desc_len;
 
     VQUEUE_IDLE(vq, avail_read);
 
@@ -745,11 +766,77 @@ static void vq_ring_mark_broken(struct virtqueue *vq, uint32_t bad_idx)
 {
     vq->vq_broken = true;
 #if (VQUEUE_DEBUG == true)
-    env_print("VQ: %s - invalid descriptor index %u (size=%d), virtqueue marked broken\r\n", vq->vq_name,
+    env_print("VQ: %s - invalid descriptor (index/address/length) %u (size=%d), virtqueue marked broken\r\n", vq->vq_name,
               (unsigned int)bad_idx, vq->vq_nentries);
 #else
     (void)bad_idx;
 #endif
+}
+
+/*!
+ * virtqueue_set_buffer_window - Sets the buffers the other side may refer to
+ *
+ * @param vq        - Pointer to VirtIO queue control block
+ * @param base      - Local address of the first buffer
+ * @param buf_size  - Size of one buffer in bytes (zero disables the check)
+ * @param buf_count - Number of buffers following base
+ */
+void virtqueue_set_buffer_window(struct virtqueue *vq, void *base, uint32_t buf_size, uint32_t buf_count)
+{
+    if (vq != VQ_NULL)
+    {
+        vq->vq_buf_base  = (uintptr_t)base;
+        vq->vq_buf_size  = buf_size;
+        vq->vq_buf_count = buf_count;
+    }
+}
+
+/*!
+ *
+ * vq_desc_to_buffer
+ *
+ * Translates the address of a descriptor written by the other core to a
+ * local pointer and validates it. The address is read once, translated
+ * with env_map_patova() and the translated pointer must be the start of a
+ * buffer in the window set by virtqueue_set_buffer_window(); len (also
+ * written by the other core) must fit in one buffer. On failure the
+ * virtqueue is marked broken and VQ_NULL is returned.
+ *
+ */
+static void *vq_desc_to_buffer(struct virtqueue *vq, uint16_t desc_idx, uint32_t len)
+{
+    uint64_t addr = *(volatile uint64_t *)&vq->vq_ring.desc[desc_idx].addr;
+    void *buffer;
+    uintptr_t offset;
+
+    if ((vq->vq_buf_size != 0U) && ((addr > (uint64_t)UINT32_MAX) || (len > vq->vq_buf_size)))
+    {
+        vq_ring_mark_broken(vq, (uint32_t)desc_idx);
+        return (VQ_NULL);
+    }
+
+#if defined(RL_USE_ENVIRONMENT_CONTEXT) && (RL_USE_ENVIRONMENT_CONTEXT == 1)
+    buffer = env_map_patova(vq->env, (uint32_t)addr);
+#else
+    buffer = env_map_patova((uint32_t)addr);
+#endif
+
+    if (vq->vq_buf_size != 0U)
+    {
+        if ((buffer == VQ_NULL) || ((uintptr_t)buffer < vq->vq_buf_base))
+        {
+            vq_ring_mark_broken(vq, (uint32_t)desc_idx);
+            return (VQ_NULL);
+        }
+        offset = (uintptr_t)buffer - vq->vq_buf_base;
+        if (((offset % vq->vq_buf_size) != 0U) || ((offset / vq->vq_buf_size) >= vq->vq_buf_count))
+        {
+            vq_ring_mark_broken(vq, (uint32_t)desc_idx);
+            return (VQ_NULL);
+        }
+    }
+
+    return (buffer);
 }
 
 /*!
