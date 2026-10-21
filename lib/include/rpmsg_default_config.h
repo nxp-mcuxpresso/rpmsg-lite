@@ -174,6 +174,21 @@
 #define RL_ALLOW_CONSUMED_BUFFERS_NOTIFICATION (0)
 #endif
 
+//! @def RL_VALIDATE_REMOTE_BUFFER_WINDOW
+//!
+//! When enabled the remote side checks that every buffer address and length
+//! published by the master lies in the shared memory pool described by its own
+//! configuration (shmem_addr, RL_BUFFER_PAYLOAD_SIZE/RL_BUFFER_COUNT or the
+//! custom shmem configuration). Enable it only when both sides are RPMsg-Lite
+//! built with the same buffer configuration: it must stay disabled when the
+//! master is Linux or any other implementation that allocates the buffers
+//! elsewhere, or when the two images use different buffer sizes.
+//! The master side always validates the buffers it allocated.
+//! The default value is 0.
+#ifndef RL_VALIDATE_REMOTE_BUFFER_WINDOW
+#define RL_VALIDATE_REMOTE_BUFFER_WINDOW (0)
+#endif
+
 //! @def RL_HANG
 //!
 //! Default implementation of hang assert function

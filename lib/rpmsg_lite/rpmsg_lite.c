@@ -1342,7 +1342,7 @@ struct rpmsg_lite_instance *rpmsg_lite_master_init(void *shmem_addr,
 #if defined(RL_USE_ENVIRONMENT_CONTEXT) && (RL_USE_ENVIRONMENT_CONTEXT == 1)
         vqs[idx]->env = rpmsg_lite_dev->env;
 #endif
-        /* Only the 2 * buffer_count buffers of the shared memory pool are valid descriptor targets */
+        /* Only the 2 * buffer_count buffers of the shared memory pool this master allocated are valid targets */
 #if defined(RL_ALLOW_CUSTOM_SHMEM_CONFIG) && (RL_ALLOW_CUSTOM_SHMEM_CONFIG == 1)
         virtqueue_set_buffer_window(vqs[idx], rpmsg_lite_dev->sh_mem_base,
                                     (uint32_t)RL_WORD_ALIGN_UP(shmem_config.buffer_payload_size + 16UL),
@@ -1673,6 +1673,7 @@ struct rpmsg_lite_instance *rpmsg_lite_remote_init(void *shmem_addr, uint32_t li
 #if defined(RL_USE_ENVIRONMENT_CONTEXT) && (RL_USE_ENVIRONMENT_CONTEXT == 1)
         vqs[idx]->env = rpmsg_lite_dev->env;
 #endif
+#if defined(RL_VALIDATE_REMOTE_BUFFER_WINDOW) && (RL_VALIDATE_REMOTE_BUFFER_WINDOW == 1)
         /* Only the 2 * buffer_count buffers of the shared memory pool are valid descriptor targets */
 #if defined(RL_ALLOW_CUSTOM_SHMEM_CONFIG) && (RL_ALLOW_CUSTOM_SHMEM_CONFIG == 1)
         virtqueue_set_buffer_window(vqs[idx], rpmsg_lite_dev->sh_mem_base,
@@ -1682,6 +1683,7 @@ struct rpmsg_lite_instance *rpmsg_lite_remote_init(void *shmem_addr, uint32_t li
         virtqueue_set_buffer_window(vqs[idx], rpmsg_lite_dev->sh_mem_base, (uint32_t)RL_BUFFER_SIZE,
                                     2U * (uint32_t)RL_BUFFER_COUNT);
 #endif
+#endif /* RL_VALIDATE_REMOTE_BUFFER_WINDOW */
     }
 
 #if defined(RL_USE_STATIC_API) && (RL_USE_STATIC_API == 1)
