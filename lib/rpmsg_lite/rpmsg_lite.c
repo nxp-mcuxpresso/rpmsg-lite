@@ -200,10 +200,12 @@ static void rpmsg_lite_rx_callback(struct virtqueue *vq)
         cb_ret = RL_RELEASE;
         /*
          * hdr.len is written by the other core: do not hand an endpoint a payload
-         * that does not fit in the buffer it arrived in.
+         * that does not fit in the buffer it arrived in. The check uses the buffer
+         * length the peer published in the descriptor, so it does not depend on
+         * where the peer allocated the buffers or on the local buffer configuration.
          */
-        if ((node != RL_NULL) && ((rpmsg_lite_dev->rvq->vq_buf_size == 0U) ||
-                                  (rpmsg_msg->hdr.len <= (rpmsg_lite_dev->rvq->vq_buf_size - (uint32_t)sizeof(struct rpmsg_std_hdr)))))
+        if ((node != RL_NULL) && (len >= (uint32_t)sizeof(struct rpmsg_std_hdr)) &&
+            ((uint32_t)rpmsg_msg->hdr.len <= (len - (uint32_t)sizeof(struct rpmsg_std_hdr))))
         {
             ept    = (struct rpmsg_lite_endpoint *)node->data;
             cb_ret = ept->rx_cb(rpmsg_msg->data, rpmsg_msg->hdr.len, rpmsg_msg->hdr.src, ept->rx_cb_data);
