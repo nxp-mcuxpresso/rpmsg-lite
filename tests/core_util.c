@@ -149,6 +149,15 @@ void run_test_suite(void *unused)
  * starting secondary core.
  */
 #if defined(CORE1_BOOT_ADDRESS)
+    /* Force a stop transition before (re)starting the secondary core. On a
+     * warm start the secondary may already be running from a previous
+     * session; on SoCs where stop/start is only a clock-gate suspend/resume
+     * (not a real per-core reset), starting an already-running core is a
+     * no-op and races this core's shared-memory (re)initialization against
+     * it. kStatus_MCMGR_NotReady/Error is expected and harmless on a true
+     * cold boot, where the secondary has never been started. */
+    (void)MCMGR_StopCore(kMCMGR_Core1);
+
     PRINTF("Starting Primary core.\r\n");
     MCMGR_StartCore(kMCMGR_Core1, (void *)(char *)CORE1_BOOT_ADDRESS, 0, kMCMGR_Start_Asynchronous);
 
