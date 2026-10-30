@@ -1,5 +1,5 @@
 /*
- * Copyright 2016-2025 NXP
+ * Copyright 2016-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -52,7 +52,7 @@ typedef struct
  * Code
  ******************************************************************************/
 struct rpmsg_lite_endpoint *volatile my_ept = NULL;
-struct rpmsg_lite_ept_static_context my_ept_ctxt;
+struct rpmsg_lite_ept_static_context my_ept_ctxt = {0};
 
 rpmsg_queue_handle my_queue = NULL;
 rpmsg_static_queue_ctxt my_queue_ctxt = {0};
@@ -66,7 +66,7 @@ void *aux_mutex = NULL;
 LOCK_STATIC_CONTEXT aux_mutex_ctxt = {0};
 void *aux_q = RL_NULL;
 rpmsg_static_queue_ctxt aux_queue_ctxt = {0};
-uint8_t aux_rpmsg_queue_storage[RL_ENV_QUEUE_STATIC_STORAGE_SIZE];
+uint8_t aux_rpmsg_queue_storage[RL_ENV_QUEUE_STATIC_STORAGE_SIZE] = {0};
 
 static void app_nameservice_isr_cb(uint32_t new_ept, const char *new_ept_name, uint32_t flags, void *user_data)
 {

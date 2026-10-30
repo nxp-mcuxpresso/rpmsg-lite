@@ -1,5 +1,5 @@
 /*
- * Copyright 2016-2023 NXP
+ * Copyright 2016-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -52,11 +52,11 @@ volatile int32_t message_received = 0;
 volatile int32_t message_received_2 = 0;
 ACKNOWLEDGE_MESSAGE ack_msg = {0};
 struct rpmsg_lite_endpoint *ctrl_ept = {0};
-struct rpmsg_lite_ept_static_context ctrl_ept_ctxt;
+struct rpmsg_lite_ept_static_context ctrl_ept_ctxt = {0};
 struct rpmsg_lite_instance *volatile my_rpmsg = NULL;
-struct rpmsg_lite_instance rpmsg_ctxt;
+struct rpmsg_lite_instance rpmsg_ctxt = {0};
 rpmsg_ns_handle ns_handle = NULL;
-rpmsg_ns_static_context nameservice_ept_ctxt;
+rpmsg_ns_static_context nameservice_ept_ctxt = {0};
 
 static void app_nameservice_isr_cb(uint32_t new_ept, const char *new_ept_name, uint32_t flags, void *user_data)
 {
@@ -148,7 +148,7 @@ void tc_1_create_delete_ep_cmd_responder(void)
     void *mutex = NULL;
     int32_t result = 0;
     struct rpmsg_lite_endpoint *my_ept, *ept_to_delete;
-    struct rpmsg_lite_ept_static_context my_ept_ctxt;
+    struct rpmsg_lite_ept_static_context my_ept_ctxt = {0};
     CONTROL_MESSAGE_DATA_CREATE_EPT_PARAM_PTR data_create_ep_param;
     CONTROL_MESSAGE_DATA_DESTROY_EPT_PARAM_PTR data_destroy_ep_param;
     ACKNOWLEDGE_MESSAGE ack_msg = {0};

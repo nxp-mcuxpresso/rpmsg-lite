@@ -1,5 +1,5 @@
 /*
- * Copyright 2016-2023 NXP
+ * Copyright 2016-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -53,7 +53,7 @@ int32_t ept_num = 0;
 struct rpmsg_lite_instance *volatile my_rpmsg = NULL;
 
 struct rpmsg_lite_endpoint *volatile ctrl_ept = NULL;
-rpmsg_queue_handle ctrl_q;
+rpmsg_queue_handle ctrl_q = NULL;
 
 /*
  * utility: initialize rpmsg and environment

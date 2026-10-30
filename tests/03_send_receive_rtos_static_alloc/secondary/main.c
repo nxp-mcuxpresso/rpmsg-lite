@@ -1,5 +1,5 @@
 /*
- * Copyright 2016-2025 NXP
+ * Copyright 2016-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -93,7 +93,7 @@ struct my_rpmsg_std_msg
 #endif /* defined(GCOV_DO_COVERAGE) && defined(__GNUC__) */
 
 struct rpmsg_lite_endpoint *volatile my_ept = NULL;
-struct rpmsg_lite_ept_static_context my_ept_ctxt;
+struct rpmsg_lite_ept_static_context my_ept_ctxt = {0};
 
 rpmsg_queue_handle my_queue = NULL;
 rpmsg_static_queue_ctxt my_queue_ctxt = {0};
