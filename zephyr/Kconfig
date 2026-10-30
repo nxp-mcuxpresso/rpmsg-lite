@@ -124,7 +124,19 @@ menu "RPMSG-Lite Configuration(rpmsg_config.h)"
 			are checked to avoid passing invalid buffer pointer.
 			The default value is 0 (disabled). Do not use in RPMsg-Lite to Linux configuration.
 
+	config RL_VALIDATE_REMOTE_BUFFER_WINDOW
+		bool "RL_VALIDATE_REMOTE_BUFFER_WINDOW"
+		default n
+		help
+			When enabled the remote side validates the buffer descriptor address
+			and length published by the master against its own shared memory
+			buffer pool window before using it.
+			Enable only when both RPMsg-Lite sides use the same buffer
+			configuration. The default value is 0 (disabled). Do not use in
+			RPMsg-Lite to Linux configuration.
+
 	config RL_ALLOW_CONSUMED_BUFFERS_NOTIFICATION
+
 		bool "RL_ALLOW_CONSUMED_BUFFERS_NOTIFICATION"
 		default n
 		help
