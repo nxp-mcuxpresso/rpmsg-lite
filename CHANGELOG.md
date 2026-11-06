@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- CVE-2026-118787 A time-of-check to time-of-use (TOCTOU) race condition may allow a compromised peer core to modify message-handling state held in shared memory, potentially resulting in out-of-bounds memory access, denial of service, or memory corruption on the receiving core. Acknowledgment: NXP would like to thank dread (d7ead) for the responsible disclosure.
+- CVE-2026-118788 Improper input validation in the virtqueue handling may allow a compromised peer core to supply invalid shared-memory descriptor data, potentially resulting in out-of-bounds memory access, denial of service, or code execution on the receiving core. Acknowledgment: NXP would like to thank dread (d7ead) for the responsible disclosure.
 - Fixed MISRA C-2012 violations (Rules 14.4, 8.4, 5.8)
 - QNX: Fixed Coverity findings in `rpmsg_env_qnx.c` and `qnx_aarch64/rpmsg_platform.c`
 - Validated descriptor indices read from the shared-memory used and avail rings in `virtqueue_get_buffer()`, `virtqueue_get_available_buffer()` and `virtqueue_get_desc_size()`, and the index passed to `virtqueue_get_buffer_length()`. An invalid index from the other core now marks the virtqueue broken instead of being used to index the descriptor table. The ring index is not advanced and the virtqueue stops returning buffers until it is re-created.
