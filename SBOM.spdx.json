@@ -2,18 +2,18 @@
   "SPDXID": "SPDXRef-DOCUMENT",
   "spdxVersion": "SPDX-2.3",
   "creationInfo": {
-    "created": "2025-12-03T03:23:36Z",
+    "created": "2026-12-17T10:58:04Z",
     "creators": [
       "Organization: NXP"
     ],
-    "licenseListVersion": "3.26"
+    "licenseListVersion": "3.28"
   },
   "name": "rpmsg-lite-v5.6.0",
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://nxp.com/spdx/b2c943d1-4498-40e2-aa59-ae3bb085d043",
+  "documentNamespace": "https://nxp.com/spdx/8b91fdf2-881f-49f5-952c-5c21b0cfd4ba",
   "packages": [
     {
-      "SPDXID": "SPDXRef-package-b2c943d1-4498-40e2-aa59-ae3bb085d043",
+      "SPDXID": "SPDXRef-package-8b91fdf2-881f-49f5-952c-5c21b0cfd4ba",
       "name": "rpmsg-lite",
       "versionInfo": "v5.6.0",
       "licenseConcluded": "(BSD-3-Clause)",
@@ -23,13 +23,41 @@
       "supplier": "NOASSERTION",
       "externalRefs": [],
       "filesAnalyzed": false
+    },
+    {
+      "SPDXID": "SPDXRef-package-47148973-50a9-4fcd-b640-a9f02d382edb",
+      "name": "NXPmicro/rpmsg-lite",
+      "versionInfo": "v5.5.0",
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause",
+      "downloadLocation": "NOASSERTION",
+      "originator": "Organization: nxp-mcuxpresso",
+      "supplier": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "OTHER",
+          "referenceLocator": "0c385956-9cd9-4877-9e6a-782a96b03c59",
+          "referenceType": "BlackDuck-ComponentOrigin"
+        },
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:github/nxp-mcuxpresso/rpmsg-lite@v5.5.0",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false
     }
   ],
   "relationships": [
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-package-b2c943d1-4498-40e2-aa59-ae3bb085d043"
+      "relatedSpdxElement": "SPDXRef-package-8b91fdf2-881f-49f5-952c-5c21b0cfd4ba"
+    },
+    {
+      "spdxElementId": "SPDXRef-package-8b91fdf2-881f-49f5-952c-5c21b0cfd4ba",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-package-47148973-50a9-4fcd-b640-a9f02d382edb"
     }
   ]
 }
