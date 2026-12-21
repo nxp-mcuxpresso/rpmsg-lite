@@ -58,6 +58,7 @@ var group__rpmsg__lite =
     [ "RL_ERR_NO_BUFF", "group__rpmsg__lite.html#ga6d989b855b6f9dcdc7620709c868bc2c", null ],
     [ "RL_NOT_READY", "group__rpmsg__lite.html#ga64d09b4e17f7114cc638344126435410", null ],
     [ "RL_ALREADY_DONE", "group__rpmsg__lite.html#ga35bfe5b0aec1dd39a1c05c3ff77508ae", null ],
+    [ "RL_ERR_VQ_BROKEN", "group__rpmsg__lite.html#gaeac34cbddaf56cc722f945df79ecf751", null ],
     [ "RL_NO_FLAGS", "group__rpmsg__lite.html#ga006151a658954fcaa252aa787835c25d", null ],
     [ "rl_ept_rx_cb_t", "group__rpmsg__lite.html#ga40d0f39ccf0df3c73ac65bd18da02bfd", null ],
     [ "rpmsg_lite_master_init", "group__rpmsg__lite.html#gadd1358b092b054711ed71ea2482c8c8b", null ],

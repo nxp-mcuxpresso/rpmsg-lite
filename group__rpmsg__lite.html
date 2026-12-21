@@ -26,7 +26,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="nxp_logo_small.png"/></td>
   <td id="projectalign">
-   <div id="projectname">RPMsg-Lite User&#39;s Guide<span id="projectnumber">&#160;Rev. v5.5.0</span>
+   <div id="projectname">RPMsg-Lite User&#39;s Guide<span id="projectnumber">&#160;Rev. v5.6.0</span>
    </div>
    <div id="projectbrief">NXP Semiconductors</div>
   </td>
@@ -223,6 +223,10 @@ Macros</h2></td></tr>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>RL_ALREADY_DONE</b></td></tr>
 <tr class="memdesc:ga35bfe5b0aec1dd39a1c05c3ff77508ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Error code: Operation already completed. <br /></td></tr>
 <tr class="separator:ga35bfe5b0aec1dd39a1c05c3ff77508ae"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gaeac34cbddaf56cc722f945df79ecf751"><td class="memItemLeft" align="right" valign="top"><a id="gaeac34cbddaf56cc722f945df79ecf751" name="gaeac34cbddaf56cc722f945df79ecf751"></a>
+#define&#160;</td><td class="memItemRight" valign="bottom"><b>RL_ERR_VQ_BROKEN</b></td></tr>
+<tr class="memdesc:gaeac34cbddaf56cc722f945df79ecf751"><td class="mdescLeft">&#160;</td><td class="mdescRight">Error code: VirtQueue marked broken after an invalid ring entry from the other core. <br /></td></tr>
+<tr class="separator:gaeac34cbddaf56cc722f945df79ecf751"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga006151a658954fcaa252aa787835c25d"><td class="memItemLeft" align="right" valign="top"><a id="ga006151a658954fcaa252aa787835c25d" name="ga006151a658954fcaa252aa787835c25d"></a>
 #define&#160;</td><td class="memItemRight" valign="bottom"><b>RL_NO_FLAGS</b></td></tr>
 <tr class="memdesc:ga006151a658954fcaa252aa787835c25d"><td class="mdescLeft">&#160;</td><td class="mdescRight">No initialization flags. <br /></td></tr>
@@ -856,7 +860,7 @@ link_id</td>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Status of function execution, RL_SUCCESS on success. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Status of function execution, RL_SUCCESS on success, RL_ERR_VQ_BROKEN when the TX virtqueue was marked broken after the other core published an invalid ring entry. </dd></dl>
 
 </div>
 </div>

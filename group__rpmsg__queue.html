@@ -26,7 +26,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="nxp_logo_small.png"/></td>
   <td id="projectalign">
-   <div id="projectname">RPMsg-Lite User&#39;s Guide<span id="projectnumber">&#160;Rev. v5.5.0</span>
+   <div id="projectname">RPMsg-Lite User&#39;s Guide<span id="projectnumber">&#160;Rev. v5.6.0</span>
    </div>
    <div id="projectbrief">NXP Semiconductors</div>
   </td>
@@ -122,21 +122,21 @@ Functions</h2></td></tr>
 <tr class="memitem:gaf2b13335342ec06d8c264bbb6e27c88f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__rpmsg__queue.html#gaa6d197ceb3befc71d29f7b4a969d3d3e">rpmsg_queue_handle</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__rpmsg__queue.html#gaf2b13335342ec06d8c264bbb6e27c88f">rpmsg_queue_create</a> (struct <a class="el" href="group__rpmsg__lite.html#structrpmsg__lite__instance">rpmsg_lite_instance</a> *rpmsg_lite_dev)</td></tr>
 <tr class="memdesc:gaf2b13335342ec06d8c264bbb6e27c88f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a RPMsg queue which can be used for blocking reception.  <br /></td></tr>
 <tr class="separator:gaf2b13335342ec06d8c264bbb6e27c88f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga480a59ddeeef5f54f84cd3977efcd1ec"><td class="memItemLeft" align="right" valign="top">int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__rpmsg__queue.html#ga480a59ddeeef5f54f84cd3977efcd1ec">rpmsg_queue_destroy</a> (struct <a class="el" href="group__rpmsg__lite.html#structrpmsg__lite__instance">rpmsg_lite_instance</a> *rpmsg_lite_dev, <a class="el" href="group__rpmsg__queue.html#gaa6d197ceb3befc71d29f7b4a969d3d3e">rpmsg_queue_handle</a> q)</td></tr>
-<tr class="memdesc:ga480a59ddeeef5f54f84cd3977efcd1ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroy a queue and clean up. Do not destroy a queue which is registered with an active endpoint!  <br /></td></tr>
-<tr class="separator:ga480a59ddeeef5f54f84cd3977efcd1ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:gaf624a7049539d62c80c6c032dab3e8d8"><td class="memItemLeft" align="right" valign="top">int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__rpmsg__queue.html#gaf624a7049539d62c80c6c032dab3e8d8">rpmsg_queue_recv</a> (struct <a class="el" href="group__rpmsg__lite.html#structrpmsg__lite__instance">rpmsg_lite_instance</a> *rpmsg_lite_dev, <a class="el" href="group__rpmsg__queue.html#gaa6d197ceb3befc71d29f7b4a969d3d3e">rpmsg_queue_handle</a> q, uint32_t *src, char *data, uint32_t maxlen, uint32_t *len, uintptr_t timeout)</td></tr>
-<tr class="memdesc:gaf624a7049539d62c80c6c032dab3e8d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">blocking receive function - blocking version of the received function that can be called from an RTOS task. The data is copied from the receive buffer into the user supplied buffer.  <br /></td></tr>
-<tr class="separator:gaf624a7049539d62c80c6c032dab3e8d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga70c77536c40ade2d13371846023f6d72"><td class="memItemLeft" align="right" valign="top">int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__rpmsg__queue.html#ga70c77536c40ade2d13371846023f6d72">rpmsg_queue_recv_nocopy</a> (struct <a class="el" href="group__rpmsg__lite.html#structrpmsg__lite__instance">rpmsg_lite_instance</a> *rpmsg_lite_dev, <a class="el" href="group__rpmsg__queue.html#gaa6d197ceb3befc71d29f7b4a969d3d3e">rpmsg_queue_handle</a> q, uint32_t *src, char **data, uint32_t *len, uintptr_t timeout)</td></tr>
-<tr class="memdesc:ga70c77536c40ade2d13371846023f6d72"><td class="mdescLeft">&#160;</td><td class="mdescRight">blocking receive function - blocking version of the received function that can be called from an RTOS task. The data is NOT copied into the user-app. buffer.  <br /></td></tr>
-<tr class="separator:ga70c77536c40ade2d13371846023f6d72"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad63f06479fad7fc2f92ff2985af588f7"><td class="memItemLeft" align="right" valign="top">int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__rpmsg__queue.html#gad63f06479fad7fc2f92ff2985af588f7">rpmsg_queue_destroy</a> (struct <a class="el" href="group__rpmsg__lite.html#structrpmsg__lite__instance">rpmsg_lite_instance</a> *rpmsg_lite_dev, <a class="el" href="group__rpmsg__queue.html#gaa6d197ceb3befc71d29f7b4a969d3d3e">rpmsg_queue_handle</a> queue_handle)</td></tr>
+<tr class="memdesc:gad63f06479fad7fc2f92ff2985af588f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroy a queue and clean up. Do not destroy a queue which is registered with an active endpoint!  <br /></td></tr>
+<tr class="separator:gad63f06479fad7fc2f92ff2985af588f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ga935f8b9a20d41347651b60bc2b4141a9"><td class="memItemLeft" align="right" valign="top">int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__rpmsg__queue.html#ga935f8b9a20d41347651b60bc2b4141a9">rpmsg_queue_recv</a> (struct <a class="el" href="group__rpmsg__lite.html#structrpmsg__lite__instance">rpmsg_lite_instance</a> *rpmsg_lite_dev, <a class="el" href="group__rpmsg__queue.html#gaa6d197ceb3befc71d29f7b4a969d3d3e">rpmsg_queue_handle</a> queue_handle, uint32_t *src, char *data, uint32_t maxlen, uint32_t *len, uintptr_t timeout)</td></tr>
+<tr class="memdesc:ga935f8b9a20d41347651b60bc2b4141a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">blocking receive function - blocking version of the received function that can be called from an RTOS task. The data is copied from the receive buffer into the user supplied buffer.  <br /></td></tr>
+<tr class="separator:ga935f8b9a20d41347651b60bc2b4141a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gad52f13197bd381711e090d1d616db0e0"><td class="memItemLeft" align="right" valign="top">int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__rpmsg__queue.html#gad52f13197bd381711e090d1d616db0e0">rpmsg_queue_recv_nocopy</a> (struct <a class="el" href="group__rpmsg__lite.html#structrpmsg__lite__instance">rpmsg_lite_instance</a> *rpmsg_lite_dev, <a class="el" href="group__rpmsg__queue.html#gaa6d197ceb3befc71d29f7b4a969d3d3e">rpmsg_queue_handle</a> queue_handle, uint32_t *src, char **data, uint32_t *len, uintptr_t timeout)</td></tr>
+<tr class="memdesc:gad52f13197bd381711e090d1d616db0e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">blocking receive function - blocking version of the received function that can be called from an RTOS task. The data is NOT copied into the user-app. buffer.  <br /></td></tr>
+<tr class="separator:gad52f13197bd381711e090d1d616db0e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ga1c3cff098b9464fa89788510bda231a3"><td class="memItemLeft" align="right" valign="top">int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__rpmsg__queue.html#ga1c3cff098b9464fa89788510bda231a3">rpmsg_queue_nocopy_free</a> (struct <a class="el" href="group__rpmsg__lite.html#structrpmsg__lite__instance">rpmsg_lite_instance</a> *rpmsg_lite_dev, void *data)</td></tr>
-<tr class="memdesc:ga1c3cff098b9464fa89788510bda231a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">This function frees a buffer previously returned by <a class="el" href="group__rpmsg__queue.html#ga70c77536c40ade2d13371846023f6d72" title="blocking receive function - blocking version of the received function that can be called from an RTOS...">rpmsg_queue_recv_nocopy()</a>.  <br /></td></tr>
+<tr class="memdesc:ga1c3cff098b9464fa89788510bda231a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">This function frees a buffer previously returned by <a class="el" href="group__rpmsg__queue.html#gad52f13197bd381711e090d1d616db0e0" title="blocking receive function - blocking version of the received function that can be called from an RTOS...">rpmsg_queue_recv_nocopy()</a>.  <br /></td></tr>
 <tr class="separator:ga1c3cff098b9464fa89788510bda231a3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ga2d65626ac1279a50be5e1f86ed80acbf"><td class="memItemLeft" align="right" valign="top">int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__rpmsg__queue.html#ga2d65626ac1279a50be5e1f86ed80acbf">rpmsg_queue_get_current_size</a> (<a class="el" href="group__rpmsg__queue.html#gaa6d197ceb3befc71d29f7b4a969d3d3e">rpmsg_queue_handle</a> q)</td></tr>
-<tr class="memdesc:ga2d65626ac1279a50be5e1f86ed80acbf"><td class="mdescLeft">&#160;</td><td class="mdescRight">This function returns the number of pending messages in the queue.  <br /></td></tr>
-<tr class="separator:ga2d65626ac1279a50be5e1f86ed80acbf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:gae2c09cba4e0b4976ed9b3f07863ca3d2"><td class="memItemLeft" align="right" valign="top">int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__rpmsg__queue.html#gae2c09cba4e0b4976ed9b3f07863ca3d2">rpmsg_queue_get_current_size</a> (<a class="el" href="group__rpmsg__queue.html#gaa6d197ceb3befc71d29f7b4a969d3d3e">rpmsg_queue_handle</a> queue_handle)</td></tr>
+<tr class="memdesc:gae2c09cba4e0b4976ed9b3f07863ca3d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">This function returns the number of pending messages in the queue.  <br /></td></tr>
+<tr class="separator:gae2c09cba4e0b4976ed9b3f07863ca3d2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Function Documentation</h2>
 <a id="gaeb7cba094390762f1131884b2c7e89ce" name="gaeb7cba094390762f1131884b2c7e89ce"></a>
@@ -218,8 +218,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ga480a59ddeeef5f54f84cd3977efcd1ec" name="ga480a59ddeeef5f54f84cd3977efcd1ec"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga480a59ddeeef5f54f84cd3977efcd1ec">&#9670;&#160;</a></span>rpmsg_queue_destroy()</h2>
+<a id="gad63f06479fad7fc2f92ff2985af588f7" name="gad63f06479fad7fc2f92ff2985af588f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gad63f06479fad7fc2f92ff2985af588f7">&#9670;&#160;</a></span>rpmsg_queue_destroy()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -234,7 +234,7 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="group__rpmsg__queue.html#gaa6d197ceb3befc71d29f7b4a969d3d3e">rpmsg_queue_handle</a>&#160;</td>
-          <td class="paramname"><em>q</em>&#160;</td>
+          <td class="paramname"><em>queue_handle</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -256,8 +256,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="gaf624a7049539d62c80c6c032dab3e8d8" name="gaf624a7049539d62c80c6c032dab3e8d8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaf624a7049539d62c80c6c032dab3e8d8">&#9670;&#160;</a></span>rpmsg_queue_recv()</h2>
+<a id="ga935f8b9a20d41347651b60bc2b4141a9" name="ga935f8b9a20d41347651b60bc2b4141a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga935f8b9a20d41347651b60bc2b4141a9">&#9670;&#160;</a></span>rpmsg_queue_recv()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -272,7 +272,7 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="group__rpmsg__queue.html#gaa6d197ceb3befc71d29f7b4a969d3d3e">rpmsg_queue_handle</a>&#160;</td>
-          <td class="paramname"><em>q</em>, </td>
+          <td class="paramname"><em>queue_handle</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -327,12 +327,12 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Status of function execution</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__rpmsg__queue.html#ga70c77536c40ade2d13371846023f6d72" title="blocking receive function - blocking version of the received function that can be called from an RTOS...">rpmsg_queue_recv_nocopy</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__rpmsg__queue.html#gad52f13197bd381711e090d1d616db0e0" title="blocking receive function - blocking version of the received function that can be called from an RTOS...">rpmsg_queue_recv_nocopy</a> </dd></dl>
 
 </div>
 </div>
-<a id="ga70c77536c40ade2d13371846023f6d72" name="ga70c77536c40ade2d13371846023f6d72"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga70c77536c40ade2d13371846023f6d72">&#9670;&#160;</a></span>rpmsg_queue_recv_nocopy()</h2>
+<a id="gad52f13197bd381711e090d1d616db0e0" name="gad52f13197bd381711e090d1d616db0e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gad52f13197bd381711e090d1d616db0e0">&#9670;&#160;</a></span>rpmsg_queue_recv_nocopy()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -347,7 +347,7 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="group__rpmsg__queue.html#gaa6d197ceb3befc71d29f7b4a969d3d3e">rpmsg_queue_handle</a>&#160;</td>
-          <td class="paramname"><em>q</em>, </td>
+          <td class="paramname"><em>queue_handle</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -397,7 +397,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Status of function execution.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="group__rpmsg__queue.html#ga1c3cff098b9464fa89788510bda231a3" title="This function frees a buffer previously returned by rpmsg_queue_recv_nocopy().">rpmsg_queue_nocopy_free</a> </dd>
 <dd>
-<a class="el" href="group__rpmsg__queue.html#gaf624a7049539d62c80c6c032dab3e8d8" title="blocking receive function - blocking version of the received function that can be called from an RTOS...">rpmsg_queue_recv</a> </dd></dl>
+<a class="el" href="group__rpmsg__queue.html#ga935f8b9a20d41347651b60bc2b4141a9" title="blocking receive function - blocking version of the received function that can be called from an RTOS...">rpmsg_queue_recv</a> </dd></dl>
 
 </div>
 </div>
@@ -427,7 +427,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>This function frees a buffer previously returned by <a class="el" href="group__rpmsg__queue.html#ga70c77536c40ade2d13371846023f6d72" title="blocking receive function - blocking version of the received function that can be called from an RTOS...">rpmsg_queue_recv_nocopy()</a>. </p>
+<p>This function frees a buffer previously returned by <a class="el" href="group__rpmsg__queue.html#gad52f13197bd381711e090d1d616db0e0" title="blocking receive function - blocking version of the received function that can be called from an RTOS...">rpmsg_queue_recv_nocopy()</a>. </p>
 <p>Once the zero-copy mechanism of receiving data is used, this function has to be called to free a buffer and to make it available for the next data transfer.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -437,12 +437,12 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Status of function execution.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__rpmsg__queue.html#ga70c77536c40ade2d13371846023f6d72" title="blocking receive function - blocking version of the received function that can be called from an RTOS...">rpmsg_queue_recv_nocopy</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__rpmsg__queue.html#gad52f13197bd381711e090d1d616db0e0" title="blocking receive function - blocking version of the received function that can be called from an RTOS...">rpmsg_queue_recv_nocopy</a> </dd></dl>
 
 </div>
 </div>
-<a id="ga2d65626ac1279a50be5e1f86ed80acbf" name="ga2d65626ac1279a50be5e1f86ed80acbf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga2d65626ac1279a50be5e1f86ed80acbf">&#9670;&#160;</a></span>rpmsg_queue_get_current_size()</h2>
+<a id="gae2c09cba4e0b4976ed9b3f07863ca3d2" name="gae2c09cba4e0b4976ed9b3f07863ca3d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae2c09cba4e0b4976ed9b3f07863ca3d2">&#9670;&#160;</a></span>rpmsg_queue_get_current_size()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -451,7 +451,7 @@ Functions</h2></td></tr>
           <td class="memname">int32_t rpmsg_queue_get_current_size </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="group__rpmsg__queue.html#gaa6d197ceb3befc71d29f7b4a969d3d3e">rpmsg_queue_handle</a>&#160;</td>
-          <td class="paramname"><em>q</em></td><td>)</td>
+          <td class="paramname"><em>queue_handle</em></td><td>)</td>
           <td></td>
         </tr>
       </table>

@@ -26,7 +26,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="nxp_logo_small.png"/></td>
   <td id="projectalign">
-   <div id="projectname">RPMsg-Lite User&#39;s Guide<span id="projectnumber">&#160;Rev. v5.5.0</span>
+   <div id="projectname">RPMsg-Lite User&#39;s Guide<span id="projectnumber">&#160;Rev. v5.6.0</span>
    </div>
    <div id="projectbrief">NXP Semiconductors</div>
   </td>
@@ -99,12 +99,12 @@ Overview</h1>
 <p>This repository is for MCUXpresso SDK RPMSG-Lite middleware delivery and it contains RPMSG-Lite component officially provided in NXP MCUXpresso SDK. This repository is part of the MCUXpresso SDK overall delivery which is composed of several sub-repositories/projects. Navigate to the top/parent repository <a href="https://github.com/nxp-mcuxpresso/mcuxsdk-manifests/">mcuxsdk</a> for the complete delivery of MCUXpresso SDK to be able to build and run RPMSG-Lite examples that are based on mcux-sdk-middleware-rpmsg-lite component.</p>
 <h1><a class="anchor" id="autotoc_md2"></a>
 Documentation</h1>
-<p>Overall details can be reviewed here: <a href="https://mcuxpresso.nxp.com/mcuxsdk/latest/html/introduction/README.html">MCUXpresso SDK Online Documentation</a></p>
-<p>Visit <a href="https://mcuxpresso.nxp.com/mcuxsdk/latest/html/middleware/multicore/rpmsg-lite/README.html">RPMSG-Lite - Documentation</a> to review details on the contents in this sub-repo.</p>
+<p>Overall details can be reviewed here: <a href="https://mcuxpresso.nxp.com/mcuxsdk/latest/introduction/README.html">MCUXpresso SDK Online Documentation</a></p>
+<p>Visit <a href="https://mcuxpresso.nxp.com/mcuxsdk/latest/middleware/multicore/rpmsg-lite/README.html">RPMSG-Lite - Documentation</a> to review details on the contents in this sub-repo.</p>
 <p>For Further API documentation, please look at <a href="https://nxp-mcuxpresso.github.io/rpmsg-lite/">doxygen documentation</a></p>
 <h1><a class="anchor" id="autotoc_md3"></a>
 Setup</h1>
-<p>Instructions on how to install the MCUXpresso SDK provided from GitHub via west manifest <a href="https://mcuxpresso.nxp.com/mcuxsdk/latest/html/gsd/installation.html#installation">Getting Started with SDK - Detailed Installation Instructions</a></p>
+<p>Instructions on how to install the MCUXpresso SDK provided from GitHub via west manifest <a href="https://mcuxpresso.nxp.com/mcuxsdk/latest/gsd/installation.html#installation">Getting Started with SDK - Detailed Installation Instructions</a></p>
 <h1><a class="anchor" id="autotoc_md4"></a>
 Contribution</h1>
 <p>We welcome and encourage the community to submit patches directly to the rpmsg-lite project placed on github. Contributing can be managed via pull-requests. Before a pull-request is created the code should be tested and properly formatted.</p>
@@ -169,11 +169,11 @@ Usage</h2>
 <li>Call the <a class="el" href="group__rpmsg__lite.html#ga90bcc1cb74c40a6966492288cd8a3d31" title="Sends a message in tx buffer allocated by rpmsg_lite_alloc_tx_buffer()">rpmsg_lite_send_nocopy()</a> function to send the message to the destination endpoint. Consider the cache functionality and the virtio buffer alignment. See the <a class="el" href="group__rpmsg__lite.html#ga90bcc1cb74c40a6966492288cd8a3d31" title="Sends a message in tx buffer allocated by rpmsg_lite_alloc_tx_buffer()">rpmsg_lite_send_nocopy()</a> function description below.</li>
 </ul>
 <p><b>no-copy-receive mechanism:</b> This mechanism allows reading messages without the cost for copying data from the virtio buffer in the shared memory to the application buffer. The sequence of no-copy receiving steps to be performed is as follows:</p><ul>
-<li>Call the <a class="el" href="group__rpmsg__queue.html#ga70c77536c40ade2d13371846023f6d72" title="blocking receive function - blocking version of the received function that can be called from an RTOS...">rpmsg_queue_recv_nocopy()</a> function to get the virtio buffer pointer to the received data.</li>
+<li>Call the <a class="el" href="group__rpmsg__queue.html#gad52f13197bd381711e090d1d616db0e0" title="blocking receive function - blocking version of the received function that can be called from an RTOS...">rpmsg_queue_recv_nocopy()</a> function to get the virtio buffer pointer to the received data.</li>
 <li>Read received data directly from the shared memory.</li>
 <li>Call the <a class="el" href="group__rpmsg__queue.html#ga1c3cff098b9464fa89788510bda231a3" title="This function frees a buffer previously returned by rpmsg_queue_recv_nocopy().">rpmsg_queue_nocopy_free()</a> function to release the virtio buffer and to make it available for the next data transfer.</li>
 </ul>
-<p>The user is responsible for destroying any RPMsg-Lite objects he has created in case of deinitialization. In order to do this, the function <a class="el" href="group__rpmsg__queue.html#ga480a59ddeeef5f54f84cd3977efcd1ec" title="Destroy a queue and clean up. Do not destroy a queue which is registered with an active endpoint!">rpmsg_queue_destroy()</a> is used to destroy a queue, <a class="el" href="group__rpmsg__lite.html#gabd04a23b464f1ba3360d9970b0d09c94" title="This function deletes rpmsg endpoint and performs cleanup.">rpmsg_lite_destroy_ept()</a> is used to destroy an endpoint and finally, <a class="el" href="group__rpmsg__lite.html#ga974c3cb2c613f24a6d951b0aead1852a" title="Deinitialized the RPMsg-Lite communication stack This function always succeeds. rpmsg_lite_init() can...">rpmsg_lite_deinit()</a> is used to deinitialize the RPMsg-Lite intercore communication stack. Deinitialize all endpoints using a queue before deinitializing the queue. Otherwise, you are actively invalidating the used queue handle, which is not allowed. RPMsg-Lite does not check this internally, since its main aim is to be lightweight.</p>
+<p>The user is responsible for destroying any RPMsg-Lite objects he has created in case of deinitialization. In order to do this, the function <a class="el" href="group__rpmsg__queue.html#gad63f06479fad7fc2f92ff2985af588f7" title="Destroy a queue and clean up. Do not destroy a queue which is registered with an active endpoint!">rpmsg_queue_destroy()</a> is used to destroy a queue, <a class="el" href="group__rpmsg__lite.html#gabd04a23b464f1ba3360d9970b0d09c94" title="This function deletes rpmsg endpoint and performs cleanup.">rpmsg_lite_destroy_ept()</a> is used to destroy an endpoint and finally, <a class="el" href="group__rpmsg__lite.html#ga974c3cb2c613f24a6d951b0aead1852a" title="Deinitialized the RPMsg-Lite communication stack This function always succeeds. rpmsg_lite_init() can...">rpmsg_lite_deinit()</a> is used to deinitialize the RPMsg-Lite intercore communication stack. Deinitialize all endpoints using a queue before deinitializing the queue. Otherwise, you are actively invalidating the used queue handle, which is not allowed. RPMsg-Lite does not check this internally, since its main aim is to be lightweight.</p>
 <div class="image">
 <img src="rpmsg_lite_send_receive.png" alt=""/>
 <div class="caption">
@@ -228,8 +228,10 @@ Configuration options</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">RL_ALLOW_CONSUMED_BUFFERS_NOTIFICATION   </td><td class="markdownTableBodyNone">(0)   </td><td class="markdownTableBodyNone">When enabled the opposite side is notified each time received buffers are consumed and put into the queue of available buffers. Enable this option in RPMsg-Lite to Linux configuration to allow unblocking of the Linux blocking send. The default value is 0 (RPMsg-Lite to RPMsg-Lite communication).    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">RL_ALLOW_CUSTOM_SHMEM_CONFIG   </td><td class="markdownTableBodyNone">(0)   </td><td class="markdownTableBodyNone">It allows to define custom shared memory configuration and replacing the shared memory related global settings from rpmsg_config.h This is useful when multiple instances are running in parallel but different shared memory arrangement (vring size &amp; alignment, buffers size &amp; count) is required. The default value is 0 (all RPMsg_Lite instances use the same shared memory arrangement as defined by common config macros).    </td></tr>
+<td class="markdownTableBodyNone">RL_VALIDATE_REMOTE_BUFFER_WINDOW   </td><td class="markdownTableBodyNone">(0)   </td><td class="markdownTableBodyNone">When enabled the remote side checks that buffer addresses and lengths published by the master lie in the shared memory pool of its own configuration. Enable only when both RPMsg-Lite sides use the same buffer configuration; keep disabled with a Linux master. The master side always validates its own buffers. The default value is 0.    </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">RL_ALLOW_CUSTOM_SHMEM_CONFIG   </td><td class="markdownTableBodyNone">(0)   </td><td class="markdownTableBodyNone">It allows to define custom shared memory configuration and replacing the shared memory related global settings from rpmsg_config.h This is useful when multiple instances are running in parallel but different shared memory arrangement (vring size &amp; alignment, buffers size &amp; count) is required. The default value is 0 (all RPMsg_Lite instances use the same shared memory arrangement as defined by common config macros).    </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">RL_ASSERT   </td><td class="markdownTableBodyNone">see <a class="el" href="rpmsg__default__config_8h.html">rpmsg_default_config.h</a>   </td><td class="markdownTableBodyNone">Assert implementation.   </td></tr>
 </table>
 <h3><a class="anchor" id="autotoc_md18"></a>
@@ -239,7 +241,7 @@ How to format rpmsg-lite code</h3>
 References</h2>
 <h2><a class="anchor" id="autotoc_md20"></a>
 [1] M. Novak, M. Cingel, Lockless Shared Memory Based Multicore Communication Protocol</h2>
-<p>Copyright © 2016 Freescale Semiconductor, Inc. Copyright © 2016-2025 NXP </p>
+<p>Copyright © 2016 Freescale Semiconductor, Inc. Copyright © 2016-2026 NXP </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

@@ -14,5 +14,6 @@ var searchData=
   ['rl_5fuse_5fdcache_11',['RL_USE_DCACHE',['../rpmsg__default__config_8h.html#ade7a5c28ce2c8fd5e229445b63007f1b',1,'rpmsg_default_config.h']]],
   ['rl_5fuse_5fenvironment_5fcontext_12',['RL_USE_ENVIRONMENT_CONTEXT',['../rpmsg__default__config_8h.html#a20ac412396689025a366af64b0b8d354',1,'rpmsg_default_config.h']]],
   ['rl_5fuse_5fmcmgr_5fipc_5fisr_5fhandler_13',['RL_USE_MCMGR_IPC_ISR_HANDLER',['../rpmsg__default__config_8h.html#a1b30d0352059e95ffe6075ade6373c16',1,'rpmsg_default_config.h']]],
-  ['rl_5fuse_5fstatic_5fapi_14',['RL_USE_STATIC_API',['../rpmsg__default__config_8h.html#a287167874db5209903c7e391013ab485',1,'rpmsg_default_config.h']]]
+  ['rl_5fuse_5fstatic_5fapi_14',['RL_USE_STATIC_API',['../rpmsg__default__config_8h.html#a287167874db5209903c7e391013ab485',1,'rpmsg_default_config.h']]],
+  ['rl_5fvalidate_5fremote_5fbuffer_5fwindow_15',['RL_VALIDATE_REMOTE_BUFFER_WINDOW',['../rpmsg__default__config_8h.html#a0d619ee89b7b70d7c86ca1fba537504f',1,'rpmsg_default_config.h']]]
 ];
