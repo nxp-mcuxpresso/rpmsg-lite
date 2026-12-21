@@ -1,8 +1,9 @@
 #
-# Copyright 2024-2025 NXP
+# Copyright 2024-2026 NXP
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
+
 
 menuconfig MCUX_COMPONENT_middleware.multicore.rpmsg-lite
     bool "RPMSG-Lite"
@@ -144,9 +145,22 @@ if MCUX_COMPONENT_middleware.multicore.rpmsg-lite
                 are checked to avoid passing invalid buffer pointer.
                 The default value is 0 (disabled). Do not use in RPMsg-Lite to Linux configuration.
 
+        config RL_VALIDATE_REMOTE_BUFFER_WINDOW
+            bool "RL_VALIDATE_REMOTE_BUFFER_WINDOW"
+            default n
+            help
+                No prefix in generated macro
+                When enabled the remote side validates the buffer descriptor address
+                and length published by the master against its own shared memory
+                buffer pool window before using it.
+                Enable only when both RPMsg-Lite sides use the same buffer
+                configuration. The default value is 0 (disabled). Do not use in
+                RPMsg-Lite to Linux configuration.
+
         config RL_ALLOW_CONSUMED_BUFFERS_NOTIFICATION
             bool "RL_ALLOW_CONSUMED_BUFFERS_NOTIFICATION"
             default n
+
             help
                 No prefix in generated macro
                 When enabled the opposite side is notified each time received buffers

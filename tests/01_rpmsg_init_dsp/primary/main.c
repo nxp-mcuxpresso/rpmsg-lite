@@ -1,5 +1,5 @@
 /*
- * Copyright 2016-2025 NXP
+ * Copyright 2016-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -52,7 +52,7 @@ uint32_t test_counter = 0;
 void tc_1_rpmsg_init()
 {
     struct rpmsg_lite_instance *my_rpmsg;
-    struct rpmsg_lite_instance rpmsg_ctxt;
+    struct rpmsg_lite_instance rpmsg_ctxt = {0};
     int32_t result = 0;
     // test platform_init_interrupt() and platform_deinit_interrupt() fail when being called before platform_init()
     TEST_ASSERT_MESSAGE(-1 == platform_init_interrupt(0, ((void *)0)),

@@ -2,7 +2,7 @@
  * Copyright (c) 2014, Mentor Graphics Corporation
  * Copyright (c) 2015 Xilinx, Inc.
  * Copyright (c) 2016 Freescale Semiconductor, Inc.
- * Copyright 2016-2025 NXP
+ * Copyright 2016-2026 NXP
  * Copyright 2021 ACRIOS Systems s.r.o.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -159,8 +159,8 @@ void env_strncpy(char *dest, const char *src, uint32_t len);
 int32_t env_strncmp(char *dest, const char *src, uint32_t len);
 #ifdef MCUXPRESSO_SDK
 /* MCUXpresso_SDK's PRINTF used in SDK examples */
-#include "fsl_debug_console.h"
 #if defined SDK_DEBUGCONSOLE && (SDK_DEBUGCONSOLE != DEBUGCONSOLE_DISABLE)
+#include "fsl_debug_console.h"
 #define env_print(...) (void)PRINTF(__VA_ARGS__)
 #else
 #define env_print(...)

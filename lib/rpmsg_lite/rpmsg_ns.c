@@ -2,8 +2,7 @@
  * Copyright (c) 2014, Mentor Graphics Corporation
  * Copyright (c) 2015 Xilinx, Inc.
  * Copyright (c) 2016 Freescale Semiconductor, Inc.
- * Copyright 2016-2019 NXP
- * All rights reserved.
+ * Copyright 2016-2019, 2026 NXP
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -34,7 +33,7 @@
 #include "rpmsg_ns.h"
 #include <stdint.h>
 
-#define RL_NS_NAME_SIZE (32)
+#define RL_NS_NAME_SIZE (32U)
 
 /*!
  * struct rpmsg_ns_msg - dynamic name service announcement message
@@ -73,7 +72,17 @@ static int32_t rpmsg_ns_rx_cb(void *payload, uint32_t payload_len, uint32_t src,
     struct rpmsg_ns_msg *ns_msg_ptr        = payload;
     struct rpmsg_ns_callback_data *cb_ctxt = priv;
     RL_ASSERT(priv != RL_NULL);
+
+    /* Guard against NULL dereference in release builds where RL_ASSERT is a no-op */
+    if (cb_ctxt == RL_NULL)
+    {
+        return RL_RELEASE;
+    }
     RL_ASSERT(cb_ctxt->cb != RL_NULL);
+    if (cb_ctxt->cb == RL_NULL)
+    {
+        return RL_RELEASE;
+    }
 
     /* Drop likely bad messages received at nameservice address */
     if (payload_len == sizeof(struct rpmsg_ns_msg))
@@ -180,7 +189,8 @@ int32_t rpmsg_ns_announce(struct rpmsg_lite_instance *rpmsg_lite_dev,
         return RL_ERR_PARAM;
     }
 
-    env_strncpy(ns_msg.name, ept_name, RL_NS_NAME_SIZE);
+    env_strncpy(ns_msg.name, ept_name, RL_NS_NAME_SIZE - 1U);
+    ns_msg.name[RL_NS_NAME_SIZE - 1U] = '\0';
     ns_msg.flags = flags;
     ns_msg.addr  = new_ept->addr;
 

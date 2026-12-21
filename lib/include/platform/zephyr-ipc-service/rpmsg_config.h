@@ -146,9 +146,23 @@
 #define RL_DEBUG_CHECK_BUFFERS (0)
 #endif
 
+//! @def RL_VALIDATE_REMOTE_BUFFER_WINDOW
+//!
+//! When enabled the remote side validates the buffer descriptor address and
+//! length published by the master against its own shared memory buffer pool
+//! window before using it. Enable only when both RPMsg-Lite sides use the
+//! same buffer configuration.
+//! The default value is 0 (disabled). Do not use in RPMsg-Lite to Linux configuration.
+#ifdef CONFIG_RL_VALIDATE_REMOTE_BUFFER_WINDOW
+#define RL_VALIDATE_REMOTE_BUFFER_WINDOW (1)
+#else
+#define RL_VALIDATE_REMOTE_BUFFER_WINDOW (0)
+#endif
+
 //! @def RL_ALLOW_CONSUMED_BUFFERS_NOTIFICATION
 //!
 //! When enabled the opposite side is notified each time received buffers
+
 //! are consumed and put into the queue of available buffers.
 //! Enable this option in RPMsg-Lite to Linux configuration to allow unblocking
 //! of the Linux blocking send.

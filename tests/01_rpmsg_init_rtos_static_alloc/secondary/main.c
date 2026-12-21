@@ -1,5 +1,5 @@
 /*
- * Copyright 2016-2025 NXP
+ * Copyright 2016-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -49,7 +49,7 @@ uint32_t test_counter = 0;
 void tc_1_rpmsg_init()
 {
     struct rpmsg_lite_instance *my_rpmsg;
-    struct rpmsg_lite_instance rpmsg_ctxt;
+    struct rpmsg_lite_instance rpmsg_ctxt = {0};
     int32_t result = 0;
 
     for (test_counter = 0; test_counter < 2; test_counter++)

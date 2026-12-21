@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2016 Freescale Semiconductor, Inc.
- * Copyright 2016-2024 NXP
+ * Copyright 2016-2024, 2026 NXP
  *
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -17,9 +17,9 @@
 #include "rpmsg_config.h"
 
 #ifdef RL_USE_IMX8_MU
-#include <soc/nxp/imx8/common/imx8_mu_drv.h>
+#include "soc/nxp/imx8/common/imx8_mu_drv.h"
 #else
-#include <soc/nxp/imx9/common/imx9_mu_drv.h>
+#include "soc/nxp/imx9/common/imx9_mu_drv.h"
 #endif
 
 #if (!defined(RL_USE_ENVIRONMENT_CONTEXT)) || (RL_USE_ENVIRONMENT_CONTEXT != 1)
@@ -297,6 +297,13 @@ int32_t platform_deinit(void *platform_context)
 {
     platform_context_t *ctx = platform_context;
     pthread_cancel(ctx->thread);
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    ts.tv_sec += 1;
+    int res = pthread_timedjoin(ctx->thread, NULL, &ts);
+    if (res != ETIMEDOUT) {
+        perror("pthread_join timed out");
+    }
     imx_mu_deinit(ctx->mu_handle);
     env_free_memory(ctx);
     return 0;

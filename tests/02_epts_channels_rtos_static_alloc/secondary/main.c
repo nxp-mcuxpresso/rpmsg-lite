@@ -1,5 +1,5 @@
 /*
- * Copyright 2016-2025 NXP
+ * Copyright 2016-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -49,8 +49,8 @@ char rpmsg_lite_base[SH_MEM_TOTAL_SIZE] __attribute__((section(".noinit.$rpmsg_s
 /*******************************************************************************
  * Code
  ******************************************************************************/
-struct rpmsg_lite_endpoint *default_ept;
-struct rpmsg_lite_ept_static_context default_ept_ctxt;
+struct rpmsg_lite_endpoint *default_ept = NULL;
+struct rpmsg_lite_ept_static_context default_ept_ctxt = {0};
 
 rpmsg_queue_handle default_queue = NULL;
 rpmsg_static_queue_ctxt default_queue_ctxt = {0};

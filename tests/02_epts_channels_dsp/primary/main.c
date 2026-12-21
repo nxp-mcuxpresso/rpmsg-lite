@@ -1,5 +1,5 @@
 /*
- * Copyright 2016-2025 NXP
+ * Copyright 2016-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -49,7 +49,7 @@ volatile int32_t message_received = 0;
 int32_t trans_data = 0;
 uint32_t trans_src = 0;
 struct rpmsg_lite_instance *volatile my_rpmsg = NULL;
-struct rpmsg_lite_instance rpmsg_ctxt;
+struct rpmsg_lite_instance rpmsg_ctxt = {0};
 
 // custom ept callback
 int32_t ept_cb(void *payload, uint32_t payload_len, uint32_t src, void *priv)

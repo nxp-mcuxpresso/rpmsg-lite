@@ -4,8 +4,7 @@
 /*-
  * Copyright (c) 2011, Bryan Venteicher <bryanv@FreeBSD.org>
  * Copyright (c) 2016 Freescale Semiconductor, Inc.
- * Copyright 2016-2025 NXP
- * All rights reserved.
+ * Copyright 2016-2026 NXP
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -141,7 +140,24 @@ struct virtqueue
     bool used_read;   /* 8bit wide */
     bool used_write;  /* 8bit wide */
 
-    uint16_t padd;       /* aligned to 32bits after this: */
+    /*
+     * Set when the other side published an invalid descriptor index in
+     * the used or avail ring. Once set, the consumer side of this
+     * virtqueue refuses to process any further ring entries.
+     */
+    bool vq_broken;      /* 8bit wide */
+    uint8_t padd;        /* aligned to 32bits after this: */
+
+    /*
+     * Window of buffers this virtqueue may legitimately refer to. Descriptor
+     * addresses written by the other side are accepted only when they resolve
+     * to the start of one of vq_buf_count slots of vq_buf_size bytes from
+     * vq_buf_base. A zero vq_buf_size means the window was not configured and
+     * no check is done.
+     */
+    uintptr_t vq_buf_base;
+    uint32_t vq_buf_size;
+    uint32_t vq_buf_count;
 
     void *priv;          /* private pointer, upper layer instance pointer */
 #if defined(RL_USE_ENVIRONMENT_CONTEXT) && (RL_USE_ENVIRONMENT_CONTEXT == 1)
@@ -261,6 +277,10 @@ void virtqueue_notification(struct virtqueue *vq);
 uint32_t virtqueue_get_desc_size(struct virtqueue *vq);
 
 uint32_t virtqueue_get_buffer_length(struct virtqueue *vq, uint16_t idx);
+
+bool virtqueue_is_broken(struct virtqueue *vq);
+
+void virtqueue_set_buffer_window(struct virtqueue *vq, void *base, uint32_t buf_size, uint32_t buf_count);
 
 void vq_ring_init(struct virtqueue *vq);
 

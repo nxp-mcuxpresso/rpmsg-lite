@@ -322,7 +322,7 @@ void env_wmb(void)
 uint32_t env_map_vatopa(void *env, void *address)
 {
     /* Wrapper maps VA to PA */
-    return ((uint32_t)address);
+    return ((uint32_t)(uintptr_t)address);
 }
 
 /*!
@@ -333,7 +333,7 @@ uint32_t env_map_vatopa(void *env, void *address)
 void *env_map_patova(void *env, uint32_t address)
 {
     /* Wrapper maps VA to PA */
-    return ((void *)address);
+    return ((void *)(uintptr_t)address);
 }
 
 /*!

@@ -4,12 +4,12 @@ sample:
 tests:
   sample.ipc.rpmsglite_pingpong.remote:
     platform_allow:
-      - lpcxpresso54114_m4
-      - lpcxpresso55s69_cpu0
-      - mimxrt1160_evk_cm7
-      - mimxrt1170_evk_cm7
-      - mimxrt1170_evkb_cm7
+      - lpcxpresso54114/lpc54114/m0
+      - lpcxpresso55s69/lpc55s69/cpu1
+      - mimxrt1160_evk/mimxrt1166/cm4
+      - mimxrt1170_evk/mimxrt1176/cm4
+      - mimxrt1170_evk@B/mimxrt1176/cm4
     integration_platforms:
-      - mimxrt1170_evk_cm7
+      - mimxrt1170_evk/mimxrt1176/cm4
     tags: ipm
     harness: remote

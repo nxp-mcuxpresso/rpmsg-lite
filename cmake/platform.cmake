@@ -567,3 +567,17 @@ if (CONFIG_MCUX_COMPONENT_middleware.multicore.rpmsg-lite.mcxe32b)
         SOURCES ../lib/rpmsg_lite/porting/platform/mcxe32b/rpmsg_platform.c
     )
 endif()
+
+if (CONFIG_MCUX_COMPONENT_middleware.multicore.rpmsg-lite.imxrtl345)
+    mcux_add_include(
+        INCLUDES ../lib/include/platform/imxrtl345_m55/
+    )
+
+    mcux_add_source(
+        SOURCES ../lib/include/platform/imxrtl345_m55/rpmsg_platform.h
+    )
+
+    mcux_add_source(
+        SOURCES ../lib/rpmsg_lite/porting/platform/imxrtl345_m55/rpmsg_platform.c
+    )
+endif()

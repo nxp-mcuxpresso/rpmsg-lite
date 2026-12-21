@@ -180,6 +180,12 @@ static void rpmsg_lite_rx_callback(struct virtqueue *vq)
 
     RL_ASSERT(rpmsg_lite_dev != RL_NULL);
 
+    /* Guard against NULL dereference in release builds where RL_ASSERT is a no-op */
+    if (rpmsg_lite_dev == RL_NULL)
+    {
+        return;
+    }
+
 #if defined(RL_USE_ENVIRONMENT_CONTEXT) && (RL_USE_ENVIRONMENT_CONTEXT == 1)
     env_lock_mutex(rpmsg_lite_dev->lock);
 #endif
@@ -192,7 +198,14 @@ static void rpmsg_lite_rx_callback(struct virtqueue *vq)
         node = rpmsg_lite_get_endpoint_from_addr(rpmsg_lite_dev, rpmsg_msg->hdr.dst);
 
         cb_ret = RL_RELEASE;
-        if (node != RL_NULL)
+        /*
+         * hdr.len is written by the other core: do not hand an endpoint a payload
+         * that does not fit in the buffer it arrived in. The check uses the buffer
+         * length the peer published in the descriptor, so it does not depend on
+         * where the peer allocated the buffers or on the local buffer configuration.
+         */
+        if ((node != RL_NULL) && (len >= (uint32_t)sizeof(struct rpmsg_std_hdr)) &&
+            ((uint32_t)rpmsg_msg->hdr.len <= (len - (uint32_t)sizeof(struct rpmsg_std_hdr))))
         {
             ept    = (struct rpmsg_lite_endpoint *)node->data;
             cb_ret = ept->rx_cb(rpmsg_msg->data, rpmsg_msg->hdr.len, rpmsg_msg->hdr.src, ept->rx_cb_data);
@@ -237,6 +250,12 @@ static void rpmsg_lite_tx_callback(struct virtqueue *vq)
     struct rpmsg_lite_instance *rpmsg_lite_dev = (struct rpmsg_lite_instance *)vq->priv;
 
     RL_ASSERT(rpmsg_lite_dev != RL_NULL);
+
+    /* Guard against NULL dereference in release builds where RL_ASSERT is a no-op */
+    if (rpmsg_lite_dev == RL_NULL)
+    {
+        return;
+    }
     rpmsg_lite_dev->link_state = 1U;
     env_tx_callback(rpmsg_lite_dev->link_id);
 }
@@ -673,7 +692,13 @@ uint32_t rpmsg_lite_are_all_buffers_consumed(struct rpmsg_lite_instance *rpmsg_l
 
     if ((rpmsg_lite_dev == RL_NULL) || (rpmsg_lite_dev->tvq == RL_NULL) || (rpmsg_lite_dev->lock == RL_NULL))
     {
-        return RL_FALSE;
+        return (uint32_t)RL_FALSE;
+    }
+
+    /* A broken TX virtqueue keeps its invalid entry pending, so the ring indices can not be trusted. */
+    if (virtqueue_is_broken(rpmsg_lite_dev->tvq) == true)
+    {
+        return (uint32_t)RL_FALSE;
     }
 
     env_lock_mutex(rpmsg_lite_dev->lock);
@@ -697,12 +722,12 @@ uint32_t rpmsg_lite_are_all_buffers_consumed(struct rpmsg_lite_instance *rpmsg_l
     else
     {
         env_unlock_mutex(rpmsg_lite_dev->lock);
-        return RL_FALSE;
+        return (uint32_t)RL_FALSE;
     }
 
     env_unlock_mutex(rpmsg_lite_dev->lock);
 
-    return (free_tx_buffers == rpmsg_lite_dev->tvq->vq_nentries) ? RL_TRUE : RL_FALSE;
+    return (uint32_t)((free_tx_buffers == rpmsg_lite_dev->tvq->vq_nentries) ? RL_TRUE : RL_FALSE);
 }
 
 /*!
@@ -735,6 +760,11 @@ static int32_t rpmsg_lite_format_message(struct rpmsg_lite_instance *rpmsg_lite_
     uint32_t tick_count = 0U;
     uint32_t buff_len;
 
+    if (rpmsg_lite_dev == RL_NULL)
+    {
+        return RL_ERR_PARAM;
+    }
+
     if (data == RL_NULL)
     {
         return RL_ERR_PARAM;
@@ -751,6 +781,12 @@ static int32_t rpmsg_lite_format_message(struct rpmsg_lite_instance *rpmsg_lite_
     buffer = rpmsg_lite_dev->vq_ops->vq_tx_alloc(rpmsg_lite_dev->tvq, &buff_len, &idx);
     env_unlock_mutex(rpmsg_lite_dev->lock);
 
+    /* A broken TX virtqueue never returns a buffer again, do not wait for one */
+    if ((buffer == RL_NULL) && (virtqueue_is_broken(rpmsg_lite_dev->tvq) == true))
+    {
+        return RL_ERR_VQ_BROKEN;
+    }
+
     if ((buffer == RL_NULL) && (timeout == RL_FALSE))
     {
         return RL_ERR_NO_MEM;
@@ -762,6 +798,10 @@ static int32_t rpmsg_lite_format_message(struct rpmsg_lite_instance *rpmsg_lite_
         env_lock_mutex(rpmsg_lite_dev->lock);
         buffer = rpmsg_lite_dev->vq_ops->vq_tx_alloc(rpmsg_lite_dev->tvq, &buff_len, &idx);
         env_unlock_mutex(rpmsg_lite_dev->lock);
+        if ((buffer == RL_NULL) && (virtqueue_is_broken(rpmsg_lite_dev->tvq) == true))
+        {
+            return RL_ERR_VQ_BROKEN;
+        }
         tick_count += (uint32_t)RL_MS_PER_INTERVAL;
         if ((tick_count >= timeout) && (buffer == RL_NULL))
         {
@@ -831,6 +871,11 @@ void *rpmsg_lite_alloc_tx_buffer(struct rpmsg_lite_instance *rpmsg_lite_dev, uin
     uint16_t idx;
     uint32_t tick_count = 0U;
 
+    if (rpmsg_lite_dev == RL_NULL)
+    {
+        return RL_NULL;
+    }
+
     if (size == RL_NULL)
     {
         return RL_NULL;
@@ -848,7 +893,8 @@ void *rpmsg_lite_alloc_tx_buffer(struct rpmsg_lite_instance *rpmsg_lite_dev, uin
     buffer = rpmsg_lite_dev->vq_ops->vq_tx_alloc(rpmsg_lite_dev->tvq, size, &idx);
     env_unlock_mutex(rpmsg_lite_dev->lock);
 
-    if ((buffer == RL_NULL) && (timeout == RL_FALSE))
+    /* A broken TX virtqueue never returns a buffer again, do not wait for one */
+    if ((buffer == RL_NULL) && ((timeout == RL_FALSE) || (virtqueue_is_broken(rpmsg_lite_dev->tvq) == true)))
     {
         *size = 0;
         return RL_NULL;
@@ -860,6 +906,11 @@ void *rpmsg_lite_alloc_tx_buffer(struct rpmsg_lite_instance *rpmsg_lite_dev, uin
         env_lock_mutex(rpmsg_lite_dev->lock);
         buffer = rpmsg_lite_dev->vq_ops->vq_tx_alloc(rpmsg_lite_dev->tvq, size, &idx);
         env_unlock_mutex(rpmsg_lite_dev->lock);
+        if ((buffer == RL_NULL) && (virtqueue_is_broken(rpmsg_lite_dev->tvq) == true))
+        {
+            *size = 0;
+            return RL_NULL;
+        }
         tick_count += (uint32_t)RL_MS_PER_INTERVAL;
         if ((tick_count >= timeout) && (buffer == RL_NULL))
         {
@@ -905,6 +956,11 @@ int32_t rpmsg_lite_send_nocopy(struct rpmsg_lite_instance *rpmsg_lite_dev,
 {
     struct rpmsg_std_msg *rpmsg_msg;
     uint32_t src;
+
+    if (rpmsg_lite_dev == RL_NULL)
+    {
+        return RL_ERR_PARAM;
+    }
 
     if ((ept == RL_NULL) || (data == RL_NULL))
     {
@@ -1288,6 +1344,15 @@ struct rpmsg_lite_instance *rpmsg_lite_master_init(void *shmem_addr,
 #if defined(RL_USE_ENVIRONMENT_CONTEXT) && (RL_USE_ENVIRONMENT_CONTEXT == 1)
         vqs[idx]->env = rpmsg_lite_dev->env;
 #endif
+        /* Only the 2 * buffer_count buffers of the shared memory pool this master allocated are valid targets */
+#if defined(RL_ALLOW_CUSTOM_SHMEM_CONFIG) && (RL_ALLOW_CUSTOM_SHMEM_CONFIG == 1)
+        virtqueue_set_buffer_window(vqs[idx], rpmsg_lite_dev->sh_mem_base,
+                                    (uint32_t)RL_WORD_ALIGN_UP(shmem_config.buffer_payload_size + 16UL),
+                                    2U * (uint32_t)shmem_config.buffer_count);
+#else
+        virtqueue_set_buffer_window(vqs[idx], rpmsg_lite_dev->sh_mem_base, (uint32_t)RL_BUFFER_SIZE,
+                                    2U * (uint32_t)RL_BUFFER_COUNT);
+#endif
     }
 
 #if defined(RL_USE_STATIC_API) && (RL_USE_STATIC_API == 1)
@@ -1335,6 +1400,21 @@ struct rpmsg_lite_instance *rpmsg_lite_master_init(void *shmem_addr,
                          (RL_NULL); /* GCOVR_EXCL_BR_LINE */
 
             RL_ASSERT(buffer != RL_NULL);
+            /* Guard against NULL dereference in release builds where RL_ASSERT is a no-op.
+             * A NULL buffer here means the shared memory pool was exhausted unexpectedly;
+             * clean up and fail the init rather than dereferencing it in env_memset below. */
+            if (buffer == RL_NULL)
+            {
+                env_delete_mutex(rpmsg_lite_dev->lock);
+#if !(defined(RL_USE_STATIC_API) && (RL_USE_STATIC_API == 1))
+                for (uint32_t d = 0U; d < 2U; d++)
+                {
+                    virtqueue_free(vqs[d]);
+                }
+                env_free_memory(rpmsg_lite_dev);
+#endif
+                return RL_NULL;
+            }
             uint32_t buff_size = 0;
 #if defined(RL_ALLOW_CUSTOM_SHMEM_CONFIG) && (RL_ALLOW_CUSTOM_SHMEM_CONFIG == 1)
             buff_size = (uint32_t)RL_WORD_ALIGN_UP(shmem_config.buffer_payload_size + 16UL);
@@ -1595,6 +1675,17 @@ struct rpmsg_lite_instance *rpmsg_lite_remote_init(void *shmem_addr, uint32_t li
 #if defined(RL_USE_ENVIRONMENT_CONTEXT) && (RL_USE_ENVIRONMENT_CONTEXT == 1)
         vqs[idx]->env = rpmsg_lite_dev->env;
 #endif
+#if defined(RL_VALIDATE_REMOTE_BUFFER_WINDOW) && (RL_VALIDATE_REMOTE_BUFFER_WINDOW == 1)
+        /* Only the 2 * buffer_count buffers of the shared memory pool are valid descriptor targets */
+#if defined(RL_ALLOW_CUSTOM_SHMEM_CONFIG) && (RL_ALLOW_CUSTOM_SHMEM_CONFIG == 1)
+        virtqueue_set_buffer_window(vqs[idx], rpmsg_lite_dev->sh_mem_base,
+                                    (uint32_t)RL_WORD_ALIGN_UP(shmem_config.buffer_payload_size + 16UL),
+                                    2U * (uint32_t)shmem_config.buffer_count);
+#else
+        virtqueue_set_buffer_window(vqs[idx], rpmsg_lite_dev->sh_mem_base, (uint32_t)RL_BUFFER_SIZE,
+                                    2U * (uint32_t)RL_BUFFER_COUNT);
+#endif
+#endif /* RL_VALIDATE_REMOTE_BUFFER_WINDOW */
     }
 
 #if defined(RL_USE_STATIC_API) && (RL_USE_STATIC_API == 1)

@@ -1,5 +1,5 @@
 /*
- * Copyright 2016-2025 NXP
+ * Copyright 2016-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -49,11 +49,11 @@ __weak char rpmsg_sh_mem_start[SH_MEM_TOTAL_SIZE]@RPMSG_LITE_SHMEM_BASE;
 volatile int32_t test_no = 0, rx_data_len = 0;
 void *rx_buffer = NULL;
 struct rpmsg_lite_endpoint *volatile my_ept = NULL;
-struct rpmsg_lite_ept_static_context my_ept_ctxt;
+struct rpmsg_lite_ept_static_context my_ept_ctxt = {0};
 struct rpmsg_lite_instance *volatile my_rpmsg = NULL;
-struct rpmsg_lite_instance rpmsg_ctxt;
+struct rpmsg_lite_instance rpmsg_ctxt = {0};
 rpmsg_ns_handle ns_handle = NULL;
-rpmsg_ns_static_context nameservice_ept_ctxt;
+rpmsg_ns_static_context nameservice_ept_ctxt = {0};
 volatile uint32_t remote_addr = 0U;
 
 static void app_nameservice_isr_cb(uint32_t new_ept, const char *new_ept_name, uint32_t flags, void *user_data)

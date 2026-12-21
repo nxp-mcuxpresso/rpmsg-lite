@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v5.6.0]
+
+### Added
+
+- Added `virtqueue_is_broken()` and the `RL_ERR_VQ_BROKEN` error code returned by `rpmsg_lite_send()` when the TX virtqueue was marked broken.
+- Added initial support for i.mxrtl345 device
+
+### Fixed
+
+- CVE-2026-118787 A time-of-check to time-of-use (TOCTOU) race condition may allow a compromised peer core to modify message-handling state held in shared memory, potentially resulting in out-of-bounds memory access, denial of service, or memory corruption on the receiving core. Acknowledgment: NXP would like to thank dread (d7ead) for the responsible disclosure.
+- CVE-2026-118788 Improper input validation in the virtqueue handling may allow a compromised peer core to supply invalid shared-memory descriptor data, potentially resulting in out-of-bounds memory access, denial of service, or code execution on the receiving core. Acknowledgment: NXP would like to thank dread (d7ead) for the responsible disclosure.
+- Fixed MISRA C-2012 violations (Rules 14.4, 8.4, 5.8)
+- QNX: Fixed Coverity findings in `rpmsg_env_qnx.c` and `qnx_aarch64/rpmsg_platform.c`
+- Validated descriptor indices read from the shared-memory used and avail rings in `virtqueue_get_buffer()`, `virtqueue_get_available_buffer()` and `virtqueue_get_desc_size()`, and the index passed to `virtqueue_get_buffer_length()`. An invalid index from the other core now marks the virtqueue broken instead of being used to index the descriptor table. The ring index is not advanced and the virtqueue stops returning buffers until it is re-created.
+- Fixed off-by-one bounds check in `virtqueue_add_consumed_buffer()`.
+- Fixed CERT EXP34-C (null pointer dereference) findings by adding explicit runtime NULL guards alongside the existing `RL_ASSERT` checks (which are no-ops in release builds).
+- Fixed CERT INT31-C Coverity findings (MCUX-86330): `env_create_mutex()` and `env_create_queue()` in `rpmsg_env_threadx.c` reject negative (and zero for queues) arguments before unsigned conversion, and `vq_ring_update_used()` in `virtqueue.c` makes its narrowing to `uint16_t` explicit.
+
 ## [v5.5.0]
 
 ### Added
@@ -285,7 +303,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Support of static API (without dynamic allocations).
 
 
-[Unreleased]: https://github.com/nxp-mcuxpresso/rpmsg-lite/compare/v5.5.0...HEAD
+[Unreleased]: https://github.com/nxp-mcuxpresso/rpmsg-lite/compare/v5.6.0...HEAD
+[v5.6.0]: https://github.com/nxp-mcuxpresso/rpmsg-lite/compare/v5.5.0...v5.6.0
 [v5.5.0]: https://github.com/nxp-mcuxpresso/rpmsg-lite/compare/v5.4.1...v5.5.0
 [v5.4.1]: https://github.com/nxp-mcuxpresso/rpmsg-lite/compare/v5.4.0...v5.4.1
 [v5.4.0]: https://github.com/nxp-mcuxpresso/rpmsg-lite/compare/v5.3.0...v5.4.0

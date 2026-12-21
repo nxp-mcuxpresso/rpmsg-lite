@@ -1,5 +1,5 @@
 /*
- * Copyright 2016-2023 NXP
+ * Copyright 2016-2026 NXP
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -49,8 +49,8 @@ char rpmsg_lite_base[SH_MEM_TOTAL_SIZE] __attribute__((section(".noinit.$rpmsg_s
 /*******************************************************************************
  * Code
  ******************************************************************************/
-struct rpmsg_lite_endpoint *default_ept;
-rpmsg_queue_handle default_queue;
+struct rpmsg_lite_endpoint *default_ept = NULL;
+rpmsg_queue_handle default_queue = NULL;
 struct rpmsg_lite_instance *volatile my_rpmsg = NULL;
 
 // utility: initialize rpmsg and environment
